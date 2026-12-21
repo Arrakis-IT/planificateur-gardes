@@ -19,7 +19,7 @@ package-mode = false
 python = "^3.12"
 fastapi = "~0.143"
 uvicorn = { version = "~0.54", extras = ["standard"] }
-sqlalchemy = { version = "^2.1", extras = ["asyncio"] }
+sqlalchemy = { version = "^2.1.10", extras = ["asyncio"] }
 asyncpg = "~0.32"
 alembic = "^1.20"
 pydantic = "^2.14"
