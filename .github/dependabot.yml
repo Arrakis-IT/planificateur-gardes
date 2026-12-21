@@ -11,6 +11,10 @@ updates:
     commit-message:
       prefix: build
       include: scope
+    ignore:
+      # 3.x removes options used in app/observability.py; migrate separately.
+      - dependency-name: sentry-sdk
+        update-types: ["version-update:semver-major"]
     groups:
       python-runtime:
         dependency-type: production
