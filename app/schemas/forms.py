@@ -6,6 +6,10 @@
 Structural validation (types, lengths) happens here and yields a 400 page on failure.
 Business rules (password policy, uniqueness…) are checked in the routes so the form can
 be re-rendered with a French message.
+
+Text fields whose route gives its own message for an empty value default to "": FastAPI
+(>= 0.149) treats an empty form value as missing, so without a default it would reject
+the form with the generic 400 page before the route could explain what is wrong.
 """
 
 import uuid
@@ -30,8 +34,8 @@ class _Form(BaseModel):
 class LoginForm(_Form):
     """POST /login."""
 
-    email: EmailInput
-    password: Password
+    email: EmailInput = ""
+    password: Password = ""
     next: Annotated[str, StringConstraints(max_length=2048)] = "/"
     turnstile: str | None = Field(default=None, alias=TURNSTILE_FIELD, max_length=4096)
 
@@ -39,15 +43,15 @@ class LoginForm(_Form):
 class ResetRequestForm(_Form):
     """POST /reset."""
 
-    email: EmailInput
+    email: EmailInput = ""
     turnstile: str | None = Field(default=None, alias=TURNSTILE_FIELD, max_length=4096)
 
 
 class NewPasswordForm(_Form):
     """POST /reset/{token}."""
 
-    password: Password
-    password_confirm: Password
+    password: Password = ""
+    password_confirm: Password = ""
 
 
 class NotificationsForm(_Form):
@@ -71,7 +75,7 @@ class InvitationForm(NewPasswordForm):
 class ChangePasswordForm(NewPasswordForm):
     """POST /parametres/mot-de-passe."""
 
-    current_password: Password
+    current_password: Password = ""
 
 
 class ClinicForm(_Form):
@@ -108,7 +112,7 @@ class MonthLockForm(_Form):
 class PaletteForm(_Form):
     """Change the clinic's doctor color palette (confirmation mandatory)."""
 
-    palette: Annotated[str, StringConstraints(max_length=20)]
+    palette: Annotated[str, StringConstraints(max_length=20)] = ""
     confirm: bool = False
 
 

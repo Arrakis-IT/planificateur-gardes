@@ -212,6 +212,12 @@ async def authenticate(
     db: AsyncSession, email: str, password: str, settings: Settings, request: Request
 ) -> LoginResult:
     """Check credentials, enforce account lock, audit the attempt. Caller commits."""
+    if not email.strip() or not password:
+        # Nothing to check: no user lookup, no hash work, no failure counted on an account.
+        audit.record(db, "login_failed", request=request, meta={"reason": "empty_fields"})
+        logger.info("Login failed: empty email or password")
+        return LoginResult(None, LOGIN_ERROR_MESSAGE)
+
     user = await users_repo.get_user_by_email(db, email)
     if user is None:
         dummy_verify(password)
@@ -360,6 +366,10 @@ async def request_password_reset(
 
     Always behaves the same from the caller's point of view (no account enumeration).
     """
+    if not email.strip():
+        logger.info("Password reset requested with an empty email")
+        return
+
     user = await users_repo.get_user_by_email(db, email)
     if user is None or not is_user_allowed(user):
         logger.info("Password reset requested for unknown or inactive account")
