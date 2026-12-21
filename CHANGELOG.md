@@ -4,6 +4,26 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/). Images: `ghcr.io/arrakis-it/planificateur-gardes:<version>`.
 
+## [0.13.2] - 2026-12-21
+
+### Security
+Dependency updates only (lock file): no code, migration or configuration change.
+- brotli 1.2.1 (was 1.2.0, used by WeasyPrint through fonttools): CVE-2026-111497, critical,
+  out-of-bounds write in the decoder (crash or remote code execution). brotlicffi 1.2.1.0
+  (not installed on CPython) for the same flaw.
+- SQLAlchemy 2.1.10 (was 2.1.4, minimum raised to 2.1.10): untrusted identifiers containing
+  internal placeholder tokens could inject SQL. Not known to be exploitable here.
+- urllib3 2.8.1 (was 2.8.0, used by the Sentry client): 4 CVEs (proxy header leak in
+  redirects, memory and CPU exhaustion on crafted responses).
+- websockets 17.4 (was 17.2, via uvicorn): memory exhaustion through endless empty
+  fragments. Not reachable: the app declares no WebSocket route (403 on every handshake).
+- opentelemetry-api 1.45.2 (was 1.45.1, via FastAPI): CVE-2026-126360, ReDoS on the
+  traceparent header. Not reachable: OpenTelemetry tracing is not configured.
+- dnspython 2.9.2 (was 2.9.0, via email-validator): CVE-2026-128089, excessive memory and
+  CPU use. The app makes no DNS query when validating e-mail addresses.
+- Development only (not in the image): pypdf 6.21.4, virtualenv 21.14.13, filelock 4.3.0
+  (74 advisories in all).
+
 ## [0.13.1] - 2026-10-26
 
 ### Fixed
