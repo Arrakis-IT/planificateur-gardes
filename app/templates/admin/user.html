@@ -1,9 +1,10 @@
 {% extends "base.html" %}
+{% import "partials/_macros.html" as m %}
 {% block title %}{{ user.full_name }}{% endblock %}
 {% block content %}
 <section class="panel">
   <div class="panel-header">
-    <h1><span class="code" style="--doctor-color: {{ user.color }}">{{ user.doctor_code }}</span> {{ user.full_name }}</h1>
+    <h1><span class="code dc-{{ user.color }}">{{ user.doctor_code }}</span> {{ user.full_name }}</h1>
     {% set u = user %}{% include "admin/_impersonate_button.html" %}
   </div>
   <dl class="facts">
@@ -14,20 +15,11 @@
     <dt>Créé le</dt><dd>{{ user.created_at|local_datetime }}</dd>
   </dl>
   <div class="stack sheet-actions">
-    {% if palette_colors %}
-    <form method="post" action="/admin/users/{{ user.id }}/color" class="row">
+    {% if color_usage is not none %}
+    <form method="post" action="/admin/users/{{ user.id }}/color" class="color-form" data-color-picker>
       {{ csrf_input(request) }}
-      <div class="grow">
-        <label for="doctor-color">Couleur (palette du groupe)</label>
-        <div class="row color-form">
-          <span class="swatch color-preview" style="--doctor-color: {{ user.color }}"></span>
-          <select id="doctor-color" name="color" data-color-preview>
-            {% for color, name in palette_colors %}
-              <option value="{{ color }}" {{ 'selected' if color == user.color|lower }}>{{ name }} ({{ color }})</option>
-            {% endfor %}
-          </select>
-        </div>
-      </div>
+      <p class="row"><span class="swatch color-preview dc-{{ user.color }}" aria-hidden="true"></span> <strong>Couleur</strong></p>
+      {{ m.color_picker('c-' ~ user.id, user.color, color_usage, user.doctor_code, 'Couleur de ' ~ user.full_name) }}
       <button type="submit">Enregistrer la couleur</button>
     </form>
     {% endif %}

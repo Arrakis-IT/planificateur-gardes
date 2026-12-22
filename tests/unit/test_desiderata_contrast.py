@@ -6,8 +6,8 @@
 The stripes and dots are translucent amber over the cell background; text drawn on them
 (day number, ink) must keep 4.5:1 at the most opaque point, and the amber marks (border,
 asterisk) 3:1 against their background (non-text contrast, WCAG 1.4.11). Doctor chips are
-opaque, so the palettes' own white-text ratios (tests/integration/test_palettes.py) still
-hold on striped cells.
+opaque, so the palette's own text ratios (tests/unit/test_doctor_colors.py) still hold on
+striped cells.
 """
 
 import re

@@ -13,8 +13,8 @@ from app.services import presence
 from app.services.presence import PRESENCE_TTL, SWEEP_INTERVAL, PresenceHub, PresentUser
 
 CLINIC_A, CLINIC_B = uuid.uuid4(), uuid.uuid4()
-NR = PresentUser(uuid.uuid4(), "NR", "Nicolas Rousseau", "#2d4a3e")
-DT = PresentUser(uuid.uuid4(), "DT", "Dominique Thill", "#5c6ba8")
+NR = PresentUser(uuid.uuid4(), "NR", "Nicolas Rousseau")
+DT = PresentUser(uuid.uuid4(), "DT", "Dominique Thill")
 
 
 class Clock:
@@ -49,7 +49,7 @@ def test_heartbeat_announces_new_user_once(hub):
     hub.heartbeat(CLINIC_A, uuid.uuid4(), NR)  # second tab of the same user
     events = drain(watcher)
     assert [name for name, _ in events] == ["user_entered"]
-    assert events[0][1]["user"] == {"code": "NR", "name": "Nicolas Rousseau", "color": "#2d4a3e"}
+    assert events[0][1]["user"] == {"code": "NR", "name": "Nicolas Rousseau"}  # no color
     assert events[0][1]["present"] == [NR.as_dict()]
 
 

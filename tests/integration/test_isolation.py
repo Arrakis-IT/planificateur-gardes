@@ -155,7 +155,7 @@ async def test_get_never_shows_other_clinic_scheduling(client, db, clinic_b_data
     assert "Bob Weber" not in page.text and ">BW<" not in page.text
     assert "cal-day in-range onsite" not in page.text  # B's on-site day
     assert "cal-day in-range holiday" not in page.text  # B's vacation day
-    assert 'class="cell-doctor"' not in page.text  # B's generation
+    assert 'class="cell-doctor dc-' not in page.text  # B's generation
 
 
 async def test_writes_stay_in_own_clinic(client, db, clinic_b_data):

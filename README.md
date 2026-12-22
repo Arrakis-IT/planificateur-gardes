@@ -186,13 +186,15 @@ High level only — the actual deployment (Atreides, Hetzner) is managed separat
 
 ### Content Security Policy
 
-`script-src 'self'` and `style-src 'self'`: no inline scripts or `<style>` blocks anywhere
-(checked by a test). The single relaxation is `style-src-attr 'unsafe-inline'`, needed for doctor
-colors applied as `style="--doctor-color: …"` (values come from the server-side palette).
-Generating per-doctor CSS classes would mean regenerating a stylesheet whenever a doctor is added
-or edited, and inline *attributes* (not `<style>` blocks) have a much smaller attack surface. For
-a stricter CSP later: serve the classes from an endpoint such as
-`/static/doctor-colors.css?v={hash}` and drop the relaxation.
+`script-src 'self'` and `style-src 'self'`: no inline scripts, `<style>` blocks or `style="…"`
+attributes in the pages (checked by tests), and no `'unsafe-inline'` anywhere. Doctor colors are
+classes `dc-<key>` defined in the static `/static/css/doctor-colors.css`, generated from the
+palette in `app/services/doctor_colors.py`:
+
+```bash
+poetry run python scripts/generate_doctor_colors_css.py           # after changing the palette
+poetry run python scripts/generate_doctor_colors_css.py --check   # exit 1 if out of date
+```
 
 ### Error reporting
 

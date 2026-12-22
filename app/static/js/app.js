@@ -97,43 +97,25 @@
   document.body.addEventListener("htmx:responseError", onHtmxFailure);
   document.body.addEventListener("htmx:sendError", onHtmxFailure);
 
-  // --- Group palette: confirm before recoloring every doctor ----------------------------------
+  // --- Doctor color pickers: live preview (swatch and code of the row) -----------------------
+  // Colors are classes "dc-<key>" (static/css/doctor-colors.css), never inline styles.
+  function setDoctorColor(element, key) {
+    if (!element) return;
+    Array.prototype.slice.call(element.classList).forEach(function (name) {
+      if (name.indexOf("dc-") === 0) element.classList.remove(name);
+    });
+    element.classList.add("dc-" + key);
+  }
   document.addEventListener("change", function (event) {
     var input = event.target;
-    if (!(input instanceof HTMLInputElement) || input.name !== "palette") return;
-    var form = input.closest("[data-palette-form]");
-    var dialog = form && form.querySelector("[data-palette-dialog]");
-    if (!dialog || input.value === form.dataset.current) return;
-    if (typeof dialog.showModal === "function") {
-      dialog.showModal();
-    } else {
-      dialog.setAttribute("open", "");
-    }
-  });
-  function cancelPalette(form) {
-    var current = form.querySelector('input[name="palette"][value="' + form.dataset.current + '"]');
-    if (current) current.checked = true;
-    var dialog = form.querySelector("[data-palette-dialog]");
-    if (dialog && dialog.open) dialog.close ? dialog.close() : dialog.removeAttribute("open");
-  }
-  document.addEventListener("click", function (event) {
-    var button = event.target instanceof Element && event.target.closest("[data-palette-cancel]");
-    if (button) cancelPalette(button.closest("[data-palette-form]"));
-  });
-  document.addEventListener("cancel", function (event) {  // Escape on the dialog
-    var form = event.target instanceof Element && event.target.closest("[data-palette-form]");
-    if (form) cancelPalette(form);
-  }, true);
-
-  // --- Doctor color dropdowns: live preview swatch ------------------------------------------
-  document.addEventListener("change", function (event) {
-    var select = event.target;
-    if (!(select instanceof HTMLSelectElement) || select.dataset.colorPreview === undefined) return;
-    var preview = select.parentElement && select.parentElement.querySelector(".color-preview");
-    if (preview) preview.style.setProperty("--doctor-color", select.value);
-    var row = select.closest("tr");
-    var chip = row && row.querySelector(".code");
-    if (chip) chip.style.setProperty("--doctor-color", select.value);
+    if (!(input instanceof HTMLInputElement) || input.type !== "radio") return;
+    var form = input.closest("[data-color-picker]");
+    if (!form || !/^[a-z]+-\d{3}$/.test(input.value)) return;
+    setDoctorColor(form.querySelector(".color-preview"), input.value);
+    var preview = form.closest("details");
+    setDoctorColor(preview && preview.querySelector(".color-preview"), input.value);
+    var row = form.closest("tr");
+    setDoctorColor(row && row.querySelector(".code"), input.value);
   });
 
   // --- Copy buttons (e.g. the iCal subscription link) --------------------------------------

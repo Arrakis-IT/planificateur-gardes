@@ -1,16 +1,11 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Juan Manuel Suárez – Arrakis IT Services
 
-"""Tests for doctor code generation and color assignment."""
+"""Tests for doctor code generation (colors: tests/unit/test_doctor_colors.py)."""
 
 import pytest
 
-from app.services.doctors import (
-    DOCTOR_PALETTE,
-    DoctorCodeError,
-    generate_doctor_code,
-    pick_color,
-)
+from app.services.doctors import DoctorCodeError, generate_doctor_code
 
 
 @pytest.mark.parametrize(
@@ -59,16 +54,3 @@ def test_code_is_always_2_or_3_uppercase_letters():
 def test_unusable_names_raise(name):
     with pytest.raises(DoctorCodeError):
         generate_doctor_code(name, [])
-
-
-def test_pick_color_round_robin():
-    assert pick_color([]) == DOCTOR_PALETTE[0]
-    assert pick_color([DOCTOR_PALETTE[0]]) == DOCTOR_PALETTE[1]
-    # A freed color is reused first.
-    assert pick_color([DOCTOR_PALETTE[1]]) == DOCTOR_PALETTE[0]
-
-
-def test_pick_color_cycles_when_palette_exhausted():
-    used = list(DOCTOR_PALETTE)
-    assert pick_color(used) == DOCTOR_PALETTE[0]
-    assert pick_color([*used, DOCTOR_PALETTE[0]]) == DOCTOR_PALETTE[1]

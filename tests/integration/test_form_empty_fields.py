@@ -118,14 +118,14 @@ async def test_change_password_with_empty_fields_shows_form_errors(
     assert GENERIC_ERROR not in wrong_current.text + empty_new.text
 
 
-async def test_palette_change_with_empty_palette_shows_palette_error(
-    client, db, make_clinic, make_user
-):
+async def test_doctor_color_with_empty_color_shows_color_error(client, db, make_clinic, make_user):
     clinic = await make_clinic()
     admin = await make_user("admin@example.lu", clinic=clinic)
     admin.is_group_admin = True
     await db.commit()
     await login(client, "admin@example.lu")
-    response = await post_form(client, "/parametres/apparence", {"palette": "", "confirm": "true"})
+    response = await post_form(
+        client, "/parametres/apparence/couleur", {"user_id": str(admin.id), "color": ""}
+    )
     assert response.status_code == 400
-    assert "Palette inconnue." in response.text and GENERIC_ERROR not in response.text
+    assert "Couleur inconnue." in response.text and GENERIC_ERROR not in response.text

@@ -9,13 +9,10 @@ Content-Security-Policy notes
   are disabled and there are no `on*=` handlers. `script-src 'self'` is enough.
 * `style-src 'self'` forbids <style> blocks (the PDF template has one, but it is rendered by
   WeasyPrint server-side and never served to browsers).
-* `style-src-attr 'unsafe-inline'`: doctor colors are applied as `style="--doctor-color: …"`
-  attributes. The values come from the server-side palette, never from user input.
-  Generating per-doctor CSS classes would mean regenerating a stylesheet whenever a doctor
-  is added or edited, and allowing inline *attributes* (not <style> blocks) has a much
-  smaller attack surface: attributes cannot load resources nor contain selectors that
-  exfiltrate data. Stricter alternative if ever needed: serve generated classes from an
-  endpoint such as /static/doctor-colors.css?v={hash} and drop 'unsafe-inline'.
+* No `style="…"` attributes either (no `style-src-attr` relaxation, so `style-src 'self'`
+  also blocks them): doctor colors are classes `dc-<key>` defined in the static
+  /static/css/doctor-colors.css (generated from app/services/doctor_colors.py). A test
+  checks that the web templates contain no style attribute.
 * Cloudflare Turnstile (when enabled) needs its script and iframe origin.
 * `upgrade-insecure-requests` and HSTS are production only (local dev runs over HTTP).
 """
@@ -38,7 +35,6 @@ def content_security_policy(settings: Settings) -> str:
         "default-src": [SELF_SOURCE],
         "script-src": script_src,
         "style-src": [SELF_SOURCE],
-        "style-src-attr": ["'unsafe-inline'"],  # doctor colors, see module docstring
         "img-src": [SELF_SOURCE, "data:"],
         "font-src": [SELF_SOURCE],
         "connect-src": [SELF_SOURCE],  # HTMX requests and the SSE stream

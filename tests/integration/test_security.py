@@ -25,7 +25,7 @@ from tests.conftest import TEST_CSRF_COOKIE, login, with_csrf
 TEMPLATES = Path(__file__).resolve().parents[2] / "app" / "templates"
 
 PROD_CSP = (
-    "default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; "
+    "default-src 'self'; script-src 'self'; style-src 'self'; "
     "img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; "
     "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; manifest-src 'self'; "
     "worker-src 'self'; upgrade-insecure-requests"
@@ -221,14 +221,21 @@ def test_inline_code_finder_allows_external_scripts():
     assert finder.offenders == []
 
 
-def test_only_doctor_colors_use_style_attributes():
-    """style-src-attr 'unsafe-inline' exists for doctor colors only (see security_headers)."""
+def test_web_templates_have_no_style_attributes():
+    """The CSP has no style-src-attr relaxation: a style="…" attribute would be ignored by
+    browsers. Doctor colors are dc-<key> classes (static/css/doctor-colors.css). The PDF and
+    email templates are never served to browsers."""
     for path in TEMPLATES.rglob("*.html"):
         relative = path.relative_to(TEMPLATES).as_posix()
         if relative.startswith(("pdf/", "email/")):
             continue
-        for value in re.findall(r'style="([^"]*)"', path.read_text(encoding="utf-8")):
-            assert value.startswith("--doctor-color: {{"), (relative, value)
+        assert not re.findall(r"\bstyle\s*=", path.read_text(encoding="utf-8")), relative
+
+
+async def test_csp_blocks_inline_style_attributes(prod_client):
+    policy = (await prod_client.get("/login")).headers["content-security-policy"]
+    assert _directive(policy, "style-src-attr") == []  # falls back to style-src 'self'
+    assert "'unsafe-inline'" not in policy
 
 
 # --- Admin access sweep -------------------------------------------------------------------

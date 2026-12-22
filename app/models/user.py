@@ -12,6 +12,9 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
 from app.models.clinic import Clinic
+from app.services.doctor_colors import COLOR_KEYS
+
+_COLOR_KEYS_SQL = ", ".join(f"'{key}'" for key in COLOR_KEYS)
 
 
 class User(UUIDPrimaryKeyMixin, TimestampMixin, Base):
@@ -39,13 +42,18 @@ class User(UUIDPrimaryKeyMixin, TimestampMixin, Base):
             unique=True,
             postgresql_where="is_group_admin",
         ),
+        # A key of the doctor color palette (app/services/doctor_colors.py), never a hex value.
+        CheckConstraint(
+            f"color IN ({_COLOR_KEYS_SQL})",
+            name="color_known",
+        ),
     )
 
     email: Mapped[str] = mapped_column(CITEXT, nullable=False, unique=True)
     password_hash: Mapped[str] = mapped_column(Text, nullable=False)
     full_name: Mapped[str] = mapped_column(Text, nullable=False)
     doctor_code: Mapped[str] = mapped_column(Text, nullable=False)
-    color: Mapped[str] = mapped_column(Text, nullable=False)
+    color: Mapped[str] = mapped_column(Text, nullable=False)  # palette key, e.g. "vif-025"
     clinic_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("clinic.id", ondelete="RESTRICT"), nullable=True, index=True
     )

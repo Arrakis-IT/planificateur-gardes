@@ -52,6 +52,9 @@
   .holiday { color: #666; font-size: 6.8pt; }
   .swatch { display: inline-block; width: 7pt; height: 7pt; border-radius: 1.5pt; margin-right: 4pt;
             vertical-align: -0.5pt; }
+  /* Doctor colors: always the light variant (app/services/doctor_colors.py). */
+  {% for color in doctor_colors %}.swatch.{{ color.css_class }} { background: {{ color.light }}; }
+  {% endfor %}
   .code { font-family: 'JetBrains Mono', monospace; font-weight: 600; color: #555; }
 
   .stats { page-break-inside: avoid; margin-top: 14pt; }
@@ -88,7 +91,7 @@
         <td>{{ day.day|short_date }}</td>
         <td>{{ day.day|weekday_fr }}{% if day.holiday %} <span class="holiday">· {{ day.holiday }}</span>{% endif %}</td>
         <td class="doctor">
-          {% if day.doctor %}<span class="swatch" style="background: {{ day.doctor.color }}"></span>{{ day.doctor.full_name }} <span class="code">({{ day.doctor.doctor_code }})</span>
+          {% if day.doctor %}<span class="swatch dc-{{ day.doctor.color }}"></span>{{ day.doctor.full_name }} <span class="code">({{ day.doctor.doctor_code }})</span>
           {% else %}— Aucun disponible —{% endif %}
         </td>
         <td class="type">{{ 'Sur place' if day.onsite else '—' }}</td>
@@ -115,7 +118,7 @@
       <tbody>
         {% for row in s.doctors %}{% set user = users[row.code] %}
         <tr>
-          <td><span class="swatch" style="background: {{ user.color }}"></span>{{ user.full_name }} <span class="code">({{ row.code }})</span></td>
+          <td><span class="swatch dc-{{ user.color }}"></span>{{ user.full_name }} <span class="code">({{ row.code }})</span></td>
           <td class="num">{{ row.week }}</td>
           <td class="num">{{ '%.1f%%'|format(row.week / s.total_week * 100) if s.total_week else '–' }}</td>
           <td class="num">{{ row.weekend }}</td>

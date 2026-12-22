@@ -20,6 +20,7 @@ from starlette.responses import Response
 from app.config import get_settings
 from app.middleware.csrf import CSRF_FORM_FIELD, csrf_token_for
 from app.services import calendar as cal
+from app.services.doctor_colors import COLOR_GROUPS, COLORS
 from app.services.security import derive_key
 from app.services.turnstile import FORM_FIELD as TURNSTILE_FIELD
 from app.static_assets import static_url
@@ -58,6 +59,8 @@ templates.env.globals["WEEKDAYS_SHORT_FR"] = cal.WEEKDAYS_SHORT_FR
 templates.env.globals["month_weeks"] = cal.month_weeks
 # Versioned static URLs (cache busting through Cloudflare / browser / service worker).
 templates.env.globals["static_url"] = static_url
+templates.env.globals["doctor_colors"] = COLORS  # PDF: light variant of every color
+templates.env.globals["doctor_color_groups"] = COLOR_GROUPS  # color picker rows
 templates.env.filters["long_date"] = cal.long_date
 templates.env.filters["short_date"] = cal.short_date
 templates.env.filters["local_datetime"] = cal.local_datetime

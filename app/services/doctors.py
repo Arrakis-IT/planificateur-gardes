@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Juan Manuel Suárez – Arrakis IT Services
 
-"""Doctor identity helpers: initials code and color assignment within a clinic."""
+"""Doctor code (initials) unique within a clinic. Colors: app/services/doctor_colors.py."""
 
 import itertools
 import string
@@ -10,23 +10,6 @@ from collections.abc import Iterable, Iterator
 
 # "XX" marks an unassigned day in schedules; never give it to a doctor.
 RESERVED_CODES = frozenset({"XX"})
-
-# 12 muted colors, assigned round-robin within a clinic (see brief §6.2). Each one keeps
-# a WCAG AA contrast (≥ 4.5:1) with the white initials drawn on top of it.
-DOCTOR_PALETTE: tuple[str, ...] = (
-    "#2d4a3e",  # oak green
-    "#8c5e3a",  # terracotta
-    "#5c6ba8",  # dusty blue
-    "#a84d4d",  # muted red
-    "#478062",  # sage
-    "#84732b",  # mustard
-    "#6b4d8c",  # plum
-    "#457d7d",  # teal
-    "#8c4d7a",  # mauve
-    "#6a7a43",  # olive
-    "#8c6b4d",  # bronze
-    "#4d6b8c",  # slate
-)
 
 
 class DoctorCodeError(ValueError):
@@ -81,12 +64,3 @@ def generate_doctor_code(full_name: str, taken: Iterable[str]) -> str:
         if 2 <= len(code) <= 3 and code not in used:
             return code
     raise DoctorCodeError("Aucun code disponible pour ce nom.")  # pragma: no cover
-
-
-def pick_color(used_colors: Iterable[str], palette: tuple[str, ...] = DOCTOR_PALETTE) -> str:
-    """First palette color not yet used in the clinic; cycles once the palette is exhausted."""
-    used = [c.lower() for c in used_colors]
-    for color in palette:
-        if color not in used:
-            return color
-    return palette[len(used) % len(palette)]

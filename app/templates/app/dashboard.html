@@ -9,7 +9,7 @@
     <div class="duty-date">{{ day.day|long_date }}</div>
     {% if day.doctor %}
       <div class="duty-doctor">
-        <span class="duty-code" style="--doctor-color: {{ day.doctor.color }}">{{ day.doctor.doctor_code }}</span>
+        <span class="duty-code dc-{{ day.doctor.color }}">{{ day.doctor.doctor_code }}</span>
         <span class="duty-name">{{ day.doctor.full_name }}</span>
       </div>
     {% elif day.unassigned %}

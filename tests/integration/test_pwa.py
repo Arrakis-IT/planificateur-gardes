@@ -59,7 +59,12 @@ async def test_service_worker_precaches_fonts_and_htmx(client):
     paths = {url.split("?")[0] for url in precache}
     assert paths >= FONTS
     assert "/static/js/htmx.min.js" in paths
-    assert {"/static/css/app.css", "/static/js/app.js", "/static/icons/favicon-32.png"} <= paths
+    assert {
+        "/static/css/app.css",
+        "/static/css/doctor-colors.css",
+        "/static/js/app.js",
+        "/static/icons/favicon-32.png",
+    } <= paths
     # Every precached file exists (a missing one would make the SW install fail).
     for url in precache:
         assert (await client.get(url)).status_code == 200, url
@@ -75,7 +80,7 @@ async def test_service_worker_never_caches_pages_or_data(client):
 async def test_cache_name_tracks_static_content(client):
     body = (await client.get("/sw.js")).text
     assert f'"gardes-static-{static_version()}"' in body
-    assert len(static_version()) == 12 and len(PRECACHE) == 12
+    assert len(static_version()) == 12 and len(PRECACHE) == 13
 
 
 async def test_pages_link_manifest_and_icons(client):
@@ -116,7 +121,8 @@ async def test_pages_use_versioned_static_urls(client):
     Cloudflare edge / browser / service worker cannot keep serving the old copy (this kept
     the 0.7.0 toast code out of production)."""
     page = (await client.get("/login")).text
-    for name in ("css/app.css", "js/app.js", "js/htmx.min.js", "icons/favicon-32.png"):
+    names = ("css/app.css", "css/doctor-colors.css", "js/app.js", "js/htmx.min.js")
+    for name in (*names, "icons/favicon-32.png"):
         assert f'"{static_url(name)}"' in page, name
     assert '/static/js/app.js"' not in page and '/static/css/app.css"' not in page
     manifest = (await client.get("/manifest.webmanifest")).json()
