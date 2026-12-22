@@ -200,9 +200,22 @@ button.link:hover { color: var(--accent); background: none; }
   font-family: var(--font-mono); font-size: 9px; font-weight: 600; letter-spacing: -0.02em;
   text-transform: none;
 }
-.color-swatch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+/* The radio stays focusable and in the accessibility tree: hidden visually only (never
+   display:none / visibility:hidden, which would take it out of the keyboard order). */
+.color-swatch input {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0, 0, 0, 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+/* Selected: double ring. Keyboard focus: thick outline further out, plus a dashed inner
+   ring so it stays visible on every color and next to the selected one. */
 .color-swatch:has(input:checked) { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink); }
-.color-swatch:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 4px; }
+.color-swatch:has(input:focus-visible) {
+  outline: 3px solid var(--accent); outline-offset: 5px; z-index: 1;
+}
+.color-swatch:has(input:focus-visible)::after {
+  content: ""; position: absolute; inset: 3px; border: 2px dashed var(--doctor-fg);
+  border-radius: 2px; pointer-events: none;
+}
 .color-swatch-code { pointer-events: none; }
 .visually-hidden {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;

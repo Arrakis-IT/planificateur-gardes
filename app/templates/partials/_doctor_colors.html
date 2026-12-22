@@ -14,7 +14,7 @@
         <details class="color-details"{{ ' open' if doctor.id == appearance.open_doctor_id }}>
           <summary><span class="swatch color-preview dc-{{ doctor.color }}" aria-hidden="true"></span> Changer la couleur</summary>
           <form method="post" action="{{ appearance.color_action }}" class="color-form" data-color-picker
-                hx-post="{{ appearance.color_action }}" hx-trigger="change delay:400ms"
+                hx-post="{{ appearance.color_action }}" hx-trigger="change delay:400ms" hx-sync="this:replace"
                 hx-target="#doctor-colors" hx-swap="outerHTML">
             {{ csrf_input(request) }}
             <input type="hidden" name="user_id" value="{{ doctor.id }}">

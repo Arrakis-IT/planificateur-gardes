@@ -111,11 +111,120 @@
     if (!(input instanceof HTMLInputElement) || input.type !== "radio") return;
     var form = input.closest("[data-color-picker]");
     if (!form || !/^[a-z]+-\d{3}$/.test(input.value)) return;
+    colorRadios(form).forEach(function (radio) {  // roving tabindex: the selected color only
+      radio.tabIndex = radio === input ? 0 : -1;
+    });
     setDoctorColor(form.querySelector(".color-preview"), input.value);
     var preview = form.closest("details");
     setDoctorColor(preview && preview.querySelector(".color-preview"), input.value);
     var row = form.closest("tr");
     setDoctorColor(row && row.querySelector(".code"), input.value);
+  });
+
+  // --- Doctor color pickers: keyboard ------------------------------------------------------
+  // The 48 radios of a picker form one group (name="color"): Tab enters on the selected color
+  // and the next Tab leaves the grid. Left / Right move within the row (vivid or soft colors,
+  // wrapping), Up / Down go to the visually adjacent line keeping the column (or behave like
+  // Left / Right when there is no line that way), Home / End go to the ends of the row.
+  // Moving selects the color and fires "change": live preview and the delayed HTMX save.
+  function colorRadios(container) {
+    return Array.prototype.slice.call(
+      container.querySelectorAll('input[type="radio"][name="color"]')
+    );
+  }
+  function swatchCenter(radio) {
+    var box = radio.closest(".color-swatch").getBoundingClientRect();
+    return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+  }
+  function colorBelowOrAbove(radio, radios, down) {
+    var from = swatchCenter(radio);
+    var candidates = radios
+      .map(function (other) {
+        var c = swatchCenter(other);
+        return { radio: other, dy: down ? c.y - from.y : from.y - c.y, dx: Math.abs(c.x - from.x) };
+      })
+      .filter(function (item) { return item.dy > 4; }); // another line, in that direction
+    if (!candidates.length) return null;
+    var nearest = Math.min.apply(null, candidates.map(function (item) { return item.dy; }));
+    var line = candidates.filter(function (item) { return item.dy <= nearest + 4; });
+    line.sort(function (a, b) { return a.dx - b.dx; });
+    return line[0].radio;
+  }
+  function selectColor(radio) {
+    radio.focus();
+    if (radio.checked) return;
+    radio.checked = true;
+    radio.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+  document.addEventListener("keydown", function (event) {
+    var radio = event.target;
+    if (!(radio instanceof HTMLInputElement) || radio.type !== "radio" || radio.name !== "color") {
+      return;
+    }
+    var picker = radio.closest(".color-picker");
+    if (!picker || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    var row = colorRadios(radio.closest(".color-row") || picker);
+    var index = row.indexOf(radio);
+    var next = row[(index + 1) % row.length];
+    var previous = row[(index - 1 + row.length) % row.length];
+    var target;
+    switch (event.key) {
+      case "ArrowRight": target = next; break;
+      case "ArrowLeft": target = previous; break;
+      case "ArrowDown": target = colorBelowOrAbove(radio, colorRadios(picker), true) || next; break;
+      case "ArrowUp": target = colorBelowOrAbove(radio, colorRadios(picker), false) || previous; break;
+      case "Home": target = row[0]; break;
+      case "End": target = row[row.length - 1]; break;
+      default: return;
+    }
+    event.preventDefault(); // replaces the browser's own (linear) radio navigation
+    selectColor(target);
+  });
+
+  // Safari (default settings) never Tabs to radio buttons, even with tabindex="0": the picker
+  // (fieldset) is then a Tab stop of its own that hands the focus to the selected color. While
+  // the focus is inside, it is taken out of the order so that Shift+Tab does not bounce back.
+  function enableColorPickers() {
+    Array.prototype.forEach.call(document.querySelectorAll(".color-picker"), function (picker) {
+      if (!picker.contains(document.activeElement)) picker.tabIndex = 0;
+    });
+  }
+  enableColorPickers();
+  document.body.addEventListener("htmx:afterSettle", enableColorPickers);
+  document.addEventListener("focusin", function (event) {
+    var target = event.target;
+    if (!(target instanceof Element)) return;
+    if (target.classList.contains("color-picker")) {
+      var selected = target.querySelector('input[name="color"]:checked') || colorRadios(target)[0];
+      if (selected) selected.focus();
+      return;
+    }
+    var picker = target.closest(".color-picker");
+    if (picker) picker.tabIndex = -1;
+  });
+  document.addEventListener("focusout", function (event) {
+    var picker = event.target instanceof Element && event.target.closest(".color-picker");
+    var next = event.relatedTarget;
+    if (picker && !(next instanceof Node && picker.contains(next))) picker.tabIndex = 0;
+  });
+
+  // After the doctor table is swapped by HTMX, put the focus back on the selected color of
+  // the picker that had it (the swapped radios are new elements).
+  var colorPickerInFocus = null;
+  document.body.addEventListener("htmx:beforeSwap", function () {
+    var active = document.activeElement;
+    var form = active && active.closest ? active.closest("[data-color-picker]") : null;
+    var user = form && form.querySelector('input[name="user_id"]');
+    colorPickerInFocus = user ? user.value : null;
+  });
+  document.body.addEventListener("htmx:afterSettle", function () {
+    if (!colorPickerInFocus) return;
+    var user = document.querySelector(
+      '[data-color-picker] input[name="user_id"][value="' + colorPickerInFocus + '"]'
+    );
+    colorPickerInFocus = null;
+    var checked = user && user.form.querySelector('input[name="color"]:checked');
+    if (checked) checked.focus();
   });
 
   // --- Copy buttons (e.g. the iCal subscription link) --------------------------------------

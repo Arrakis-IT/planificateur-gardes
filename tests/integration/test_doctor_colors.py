@@ -6,8 +6,10 @@ assignment, PDF, migration 0015)."""
 
 import asyncio
 import json
+import re
 import uuid
 from datetime import date, timedelta
+from pathlib import Path
 
 import pytest
 from alembic.config import Config
@@ -124,7 +126,7 @@ async def test_settings_picker_for_group_admin_only(client, db, group, make_user
     assert page.count('aria-label="Couleur 13, utilisée par BW"') == 2
     assert page.count('<span class="color-swatch-code" aria-hidden="true">BW</span>') == 2
     # In BW's own picker it is just checked.
-    assert f'id="c-{doctors[1].id}-vif-205" aria-label="Couleur 13" checked' in page
+    assert f'id="c-{doctors[1].id}-vif-205" aria-label="Couleur 13" tabindex="0" checked' in page
     assert 'class="code dc-vif-205"' in page and "style=" not in page
 
     await login(client, "b@ex.lu")
@@ -160,7 +162,8 @@ async def test_valid_key_htmx_refreshes_the_table(client, db, group):
     }
     assert response.text.lstrip().startswith('<div id="doctor-colors">')
     assert response.text.count('<details class="color-details" open>') == 1  # BW's picker
-    assert f'id="c-{doctors[1].id}-doux-160" aria-label="Couleur 34" checked' in response.text
+    selected = f'id="c-{doctors[1].id}-doux-160" aria-label="Couleur 34" tabindex="0" checked'
+    assert selected in response.text
     assert await _colors(db, doctors) == ["vif-025", "doux-160", "vif-115"]
     entry = await db.scalar(select(AuditLog).where(AuditLog.action == "doctor_color_changed"))
     assert entry.meta == {"old": "vif-205", "new": "doux-160"}
@@ -260,7 +263,7 @@ async def test_superadmin_user_sheet_and_clinic_sheet(client, db, group, make_us
 
     sheet = (await client.get(f"/admin/users/{doctors[2].id}")).text
     assert sheet.count('type="radio" name="color"') == 48
-    assert f'id="c-{doctors[2].id}-vif-115" aria-label="Couleur 7" checked' in sheet
+    assert f'id="c-{doctors[2].id}-vif-115" aria-label="Couleur 7" tabindex="0" checked' in sheet
     assert 'aria-label="Couleur 1, utilisée par AA"' in sheet
     assert 'type="radio" name="color"' not in (await client.get(f"/admin/users/{root.id}")).text
 
@@ -400,3 +403,56 @@ async def test_migration_0015_converts_colors_both_ways(db):
     finally:
         await db.close()
         await _migrate("head")
+
+
+# --- Keyboard access (template side; tests/e2e/test_color_picker_keyboard.py drives a browser)
+
+
+def _pickers(page: str) -> list[list[dict[str, str]]]:
+    """Radios of each color picker (fieldset) of a page, as attribute dicts."""
+    pickers = re.findall(r'<fieldset class="color-picker">(.*?)</fieldset>', page, re.S)
+    return [
+        [
+            dict(re.findall(r'([\w-]+)(?:="([^"]*)")?', tag))
+            for tag in re.findall(r"<input([^>]*)>", p)
+        ]
+        for p in pickers
+    ]
+
+
+def _assert_one_radio_group(radios: list[dict[str, str]], selected: str) -> None:
+    assert len(radios) == 48
+    assert {r["type"] for r in radios} == {"radio"}
+    assert {r["name"] for r in radios} == {"color"}  # one group: arrows move inside it
+    assert not any("hidden" in r or "style" in r or "disabled" in r for r in radios)
+    # Roving tabindex: the selected color is the only Tab stop, the others stay focusable.
+    assert [r["value"] for r in radios if "checked" in r] == [selected]
+    assert [r["value"] for r in radios if r["tabindex"] == "0"] == [selected]
+    assert sorted(r["tabindex"] for r in radios) == ["-1"] * 47 + ["0"]
+
+
+async def test_pickers_are_single_keyboard_radio_groups(client, db, group, make_user):
+    _, doctors = group
+    pickers = _pickers((await client.get("/parametres")).text)
+    assert len(pickers) == 3
+    for radios, doctor in zip(pickers, doctors, strict=True):
+        _assert_one_radio_group(radios, doctor.color)
+
+    await make_user("root@ex.lu", "Super Admin", is_superadmin=True)
+    await login(client, "root@ex.lu")
+    (sheet,) = _pickers((await client.get(f"/admin/users/{doctors[1].id}")).text)
+    _assert_one_radio_group(sheet, doctors[1].color)
+
+
+def test_color_radios_are_hidden_visually_only():
+    """display:none / visibility:hidden would take the radios out of the keyboard order."""
+    css = (Path(__file__).resolve().parents[2] / "app/static/css/app.css").read_text("utf-8")
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)  # comments
+    rules = re.findall(r"([^{}]*color-(?:swatch|picker|row)[^{}]*)\{([^}]*)\}", css)
+    assert rules
+    for selector, body in rules:
+        declarations = re.sub(r"\s+", "", body)
+        assert "display:none" not in declarations, selector
+        assert "visibility:hidden" not in declarations, selector
+    radio_rule = dict((s.strip(), b) for s, b in rules)[".color-swatch input"]
+    assert "clip" in radio_rule and "position: absolute" in radio_rule  # sr-only technique

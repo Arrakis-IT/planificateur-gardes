@@ -4,8 +4,9 @@
   <span class="code dc-{{ user.color }}" title="{{ user.full_name }}">{{ user.doctor_code }}</span>
 {%- endmacro %}
 
-{# Doctor color picker: the 48 colors of the palette as radio buttons (Tab enters the group,
-   arrows move the selection). `usage` maps a color key to the codes of the clinic's active
+{# Doctor color picker: the 48 colors of the palette as one radio group (name="color").
+   Roving tabindex: only the selected color is a Tab stop (tabindex 0; Safari skips radios
+   without it), the others stay focusable (-1) for the arrow keys (static/js/app.js). `usage` maps a color key to the codes of the clinic's active
    doctors; `self_code` (the doctor being edited) is left out. Ids are unique per doctor so
    that HTMX keeps the focus when the table is swapped. #}
 {% macro color_picker(id_prefix, current, usage, self_code, label) -%}
@@ -17,7 +18,7 @@
     {%- set codes = usage.get(color.key, [])|reject('equalto', self_code)|list %}
     {%- set name = 'Couleur ' ~ color.number ~ (', utilisée par ' ~ codes|join(', ') if codes else '') %}
     <label class="color-swatch {{ color.css_class }}" title="{{ name }}">
-      <input type="radio" name="color" value="{{ color.key }}" id="{{ id_prefix }}-{{ color.key }}" aria-label="{{ name }}"{{ ' checked' if color.key == current }}>
+      <input type="radio" name="color" value="{{ color.key }}" id="{{ id_prefix }}-{{ color.key }}" aria-label="{{ name }}" tabindex="{{ 0 if color.key == current else -1 }}"{{ ' checked' if color.key == current }}>
       {%- if codes %}<span class="color-swatch-code" aria-hidden="true">{{ codes[0] }}{{ '+' if codes|length > 1 }}</span>{% endif -%}
     </label>
     {%- endfor %}
