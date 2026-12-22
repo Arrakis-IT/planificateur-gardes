@@ -219,9 +219,8 @@ This project is licensed under the GNU Affero General Public License v3 or later
 
 ## Credits
 
-- Fonts: [Inter](https://rsms.me/inter/), [Fraunces](https://github.com/undercasetype/Fraunces)
-  and [JetBrains Mono](https://www.jetbrains.com/lp/mono/) — SIL Open Font License 1.1
-  (`app/static/fonts/README.md`).
+- Fonts: [Inter](https://rsms.me/inter/) and [Lexend](https://www.lexend.com), from the Arrakis
+  IT Services design system — SIL Open Font License 1.1 (`app/static/fonts/README.md`).
 - [HTMX](https://htmx.org) 2.0.4 — Zero-Clause BSD (0BSD), self-hosted in `app/static/js/`.
 - [WeasyPrint](https://weasyprint.org) — BSD 3-Clause.
 - [FastAPI](https://fastapi.tiangolo.com) (MIT), [SQLAlchemy](https://www.sqlalchemy.org) (MIT),

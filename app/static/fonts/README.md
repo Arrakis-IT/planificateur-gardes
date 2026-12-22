@@ -1,11 +1,13 @@
 # Fonts
 
-Self-hosted (no request to Google at runtime), latin subset, variable weights, downloaded
-from Google Fonts. All three are licensed under the SIL Open Font License 1.1
+Self-hosted (no request to a third party at runtime), latin subset, copied from the Arrakis
+IT Services design system. Both families are licensed under the SIL Open Font License 1.1
 (https://openfontlicense.org):
 
-| File | Family | Weights | Copyright |
-|---|---|---|---|
-| `inter-latin.woff2` | Inter | 400–700 | The Inter Project Authors |
-| `fraunces-latin.woff2` | Fraunces | 400–600 | The Fraunces Project Authors |
-| `jetbrains-mono-latin.woff2` | JetBrains Mono | 500–600 | The JetBrains Mono Project Authors |
+| Files | Family | Weights | Use | Copyright |
+|---|---|---|---|---|
+| `inter-latin-{400,500,600,700}-normal.woff2` | Inter | 400, 500, 600, 700 | text | The Inter Project Authors |
+| `lexend-latin-{500,600,700}-normal.woff2` | Lexend | 500, 600, 700 | headings | The Lexend Project Authors |
+
+Monospaced text (audit details) uses the system monospace font: nothing is downloaded.
+The PDF export embeds the same files (WeasyPrint resolves `fonts/…` against `app/static`).

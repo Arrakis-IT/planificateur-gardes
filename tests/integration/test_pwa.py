@@ -12,9 +12,8 @@ from app.static_assets import PRECACHE, static_url, static_version
 from tests.conftest import login
 
 FONTS = {
-    "/static/fonts/inter-latin.woff2",
-    "/static/fonts/fraunces-latin.woff2",
-    "/static/fonts/jetbrains-mono-latin.woff2",
+    *(f"/static/fonts/inter-latin-{weight}-normal.woff2" for weight in (400, 500, 600, 700)),
+    *(f"/static/fonts/lexend-latin-{weight}-normal.woff2" for weight in (500, 600, 700)),
 }
 
 
@@ -25,7 +24,8 @@ async def test_manifest_content_type_and_fields(client):
     manifest = json.loads(response.text)
     assert manifest["display"] == "standalone" and manifest["lang"] == "fr"
     assert manifest["start_url"].startswith("/") and manifest["scope"] == "/"
-    assert manifest["theme_color"] == "#2d4a3e"
+    assert manifest["theme_color"] == "#0b0b0c"
+    assert manifest["background_color"] == "#0b0b0c"
     sizes = {icon["sizes"] for icon in manifest["icons"]}
     assert {"192x192", "512x512"} <= sizes
     assert any(icon.get("purpose") == "maskable" for icon in manifest["icons"])
@@ -80,7 +80,7 @@ async def test_service_worker_never_caches_pages_or_data(client):
 async def test_cache_name_tracks_static_content(client):
     body = (await client.get("/sw.js")).text
     assert f'"gardes-static-{static_version()}"' in body
-    assert len(static_version()) == 12 and len(PRECACHE) == 13
+    assert len(static_version()) == 12 and len(PRECACHE) == 21
 
 
 async def test_pages_link_manifest_and_icons(client):

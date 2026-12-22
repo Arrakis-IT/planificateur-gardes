@@ -1,0 +1,38 @@
+{# "Actions ▾" menu of one row of the users table (the same CSRF-protected POST forms as
+   before). Keyboard (app.js): Enter / Space / ↓ open it on the first action, ↑ on the last,
+   arrows move, Home / End, Escape closes and gives the focus back to the button, Tab
+   closes it. The button has tabindex="0": Safari skips buttons without one when tabbing.
+   Without JS the button is hidden and the actions are listed in the cell. #}
+{% set can_impersonate = not u.is_superadmin and u.active and u.clinic and u.clinic.active %}
+{% set is_self = u.id == auth.real_user.id %}
+<div class="menu" data-menu>
+  <button type="button" class="menu-button" id="actions-{{ u.id }}" tabindex="0"
+          aria-haspopup="menu" aria-expanded="false" aria-controls="actions-menu-{{ u.id }}">
+    Actions <span aria-hidden="true">▾</span><span class="visually-hidden"> pour {{ u.full_name }}</span>
+  </button>
+  <div class="menu-list" id="actions-menu-{{ u.id }}" role="menu" aria-labelledby="actions-{{ u.id }}">
+    {% if can_impersonate %}
+    <form method="post" action="/admin/users/{{ u.id }}/impersonate" role="none">
+      {{ csrf_input(request) }}
+      <button type="submit" class="menu-item" role="menuitem" title="Voir et agir exactement comme {{ u.full_name }}">Se connecter en tant que</button>
+    </form>
+    {% endif %}
+    <form method="post" action="/admin/users/{{ u.id }}/reset-password" role="none">
+      {{ csrf_input(request) }}
+      <button type="submit" class="menu-item" role="menuitem">Réinitialiser le MDP</button>
+    </form>
+    {% if not is_self %}
+    <form method="post" action="/admin/users/{{ u.id }}/toggle-active" role="none">
+      {{ csrf_input(request) }}
+      <button type="submit" class="menu-item" role="menuitem">{{ 'Désactiver' if u.active else 'Activer' }}</button>
+    </form>
+    <hr class="menu-separator" role="separator">
+    <button type="button" class="menu-item danger" role="menuitem" data-menu-confirm
+            aria-expanded="false" aria-controls="delete-{{ u.id }}">Supprimer…</button>
+    <form method="post" action="/admin/users/{{ u.id }}/delete" class="menu-confirm" id="delete-{{ u.id }}" role="none">
+      {{ csrf_input(request) }}
+      <button type="submit" class="menu-item danger" role="menuitem">Confirmer la suppression</button>
+    </form>
+    {% endif %}
+  </div>
+</div>

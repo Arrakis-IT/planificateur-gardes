@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ 'Bienvenue' if kind == 'invitation' else 'Nouveau mot de passe' }}{% endblock %}
 {% block content %}
+{% include "partials/_page_logo.html" %}
 <section class="panel narrow">
   {% if kind == 'invitation' %}
     <h1>Bienvenue</h1>

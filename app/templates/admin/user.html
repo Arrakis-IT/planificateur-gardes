@@ -4,7 +4,7 @@
 {% block content %}
 <section class="panel">
   <div class="panel-header">
-    <h1><span class="code dc-{{ user.color }}">{{ user.doctor_code }}</span> {{ user.full_name }}</h1>
+    <h1 class="title-with-code"><span class="code dc-{{ user.color }}">{{ user.doctor_code }}</span> <span>{{ user.full_name }}</span></h1>
     {% set u = user %}{% include "admin/_impersonate_button.html" %}
   </div>
   <dl class="facts">
@@ -16,18 +16,18 @@
   </dl>
   <div class="stack sheet-actions">
     {% if color_usage is not none %}
-    <form method="post" action="/admin/users/{{ user.id }}/color" class="color-form" data-color-picker>
+    <form method="post" action="/admin/users/{{ user.id }}/color" class="color-form inline-picker" data-color-picker>
       {{ csrf_input(request) }}
-      <p class="row"><span class="swatch color-preview dc-{{ user.color }}" aria-hidden="true"></span> <strong>Couleur</strong></p>
+      <p class="color-form-label"><span class="swatch color-preview dc-{{ user.color }}" aria-hidden="true"></span> <strong>Couleur</strong></p>
       {{ m.color_picker('c-' ~ user.id, user.color, color_usage, user.doctor_code, 'Couleur de ' ~ user.full_name) }}
       <button type="submit">Enregistrer la couleur</button>
     </form>
     {% endif %}
     <form method="post" action="/admin/users/{{ user.id }}/rename" class="row">
       {{ csrf_input(request) }}
-      <div class="grow">
+      <div>
         <label for="full_name">Nom complet</label>
-        <input type="text" id="full_name" name="full_name" value="{{ user.full_name }}" minlength="2" maxlength="200" required>
+        <input type="text" class="fit" id="full_name" name="full_name" value="{{ user.full_name }}" minlength="2" maxlength="200" required>
       </div>
       <button type="submit">Enregistrer le nom</button>
     </form>
