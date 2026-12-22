@@ -4,6 +4,32 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/). Images: `ghcr.io/arrakis-it/planificateur-gardes:<version>`.
 
+## [Unreleased]
+
+### Changed
+- Doctor colors: one palette of 48 colors (24 vivid, 24 soft) for every clinic, each with a
+  light-mode and a dark-mode variant (WCAG AA with their text color). `user.color` now stores
+  the color key (e.g. `vif-025`), checked by the database.
+- The color is chosen in a grid of the 48 colors (keyboard and no-JS friendly) in "Apparence
+  du groupe" and on the superadmin user sheet. A color used by another active doctor shows
+  their code and can still be chosen, with a warning.
+- New doctors get the first free color of a fixed order spreading hues apart (the least used
+  one once all are taken).
+- Content-Security-Policy: `style-src-attr 'unsafe-inline'` removed; colors are classes from
+  the static `/static/css/doctor-colors.css`. The presence stream no longer sends colors.
+
+### Removed
+- The four palettes per clinic (Par défaut, Nuances de gris, Bleus, Rose et violet), their
+  selector and confirmation dialog, `POST /parametres/apparence` and
+  `POST /admin/clinic/{id}/palette`. Past `clinic_palette_changed` audit entries are kept.
+
+### Migration
+- 0015: converts every `user.color` to a key of the new palette (colors of the former
+  palettes through a fixed table, any other hex value to the closest color in OKLab, anything
+  else to the first color of the order), drops `clinic.color_palette` and adds a CHECK on the
+  48 keys. Downgrade restores `clinic.color_palette` (`default`) and the light hex of each key
+  (not the original colors).
+
 ## [0.13.2] - 2026-12-21
 
 ### Security

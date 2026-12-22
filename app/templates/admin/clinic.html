@@ -26,7 +26,7 @@
     <tbody>
     {% for u in users %}
       <tr class="{{ '' if u.active else 'inactive' }}">
-        <td><span class="code" style="--doctor-color: {{ u.color }}">{{ u.doctor_code }}</span></td>
+        <td><span class="code dc-{{ u.color }}">{{ u.doctor_code }}</span></td>
         <td><a href="/admin/users/{{ u.id }}">{{ u.full_name }}</a></td>
         <td>{{ u.email }}</td>
         <td>{% if u.active %}<span class="badge ok">Actif</span>{% else %}<span class="badge">Inactif</span>{% endif %}

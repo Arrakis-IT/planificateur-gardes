@@ -73,7 +73,7 @@ async def test_generate_creates_active_generation(client, db, clinic_team):
     results = await client.get("/resultats")
     assert results.status_code == 200
     assert "Planification du 01/05/2027 au 31/05/2027" in results.text
-    assert results.text.count('class="cell-doctor"') == 31
+    assert results.text.count('class="cell-doctor dc-') == 31
     assert "Généré" in results.text and "Nicolas Rousseau" in results.text
     filtered = await client.get("/resultats?medecin=NR")
     assert f'filter-chip active" href="/resultats?generation={generation.id}&amp;medecin=NR"' in (

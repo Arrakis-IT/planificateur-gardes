@@ -22,7 +22,7 @@ from app.models import (
 )
 from app.repositories import scheduling as scheduling_repo
 from app.repositories.admin import platform_stats
-from app.services.doctors import DOCTOR_PALETTE
+from app.services.doctor_colors import AUTO_ASSIGN_ORDER
 from app.services.holidays import effective_holidays
 from app.services.planning import results_stats
 from tests.conftest import DEFAULT_PASSWORD, TEST_CSRF_COOKIE, login, post_form
@@ -134,8 +134,8 @@ async def test_create_users_assigns_codes_and_colors(admin_client, db, make_clin
     by_email = {u.email: u for u in users}
     assert by_email["a@ex.lu"].doctor_code == "NR"
     assert by_email["b@ex.lu"].doctor_code == "NRO"
-    assert by_email["a@ex.lu"].color == DOCTOR_PALETTE[0]
-    assert by_email["b@ex.lu"].color == DOCTOR_PALETTE[1]
+    assert by_email["a@ex.lu"].color == AUTO_ASSIGN_ORDER[0]
+    assert by_email["b@ex.lu"].color == AUTO_ASSIGN_ORDER[1]
     assert not any(u.must_change_password for u in users)  # they choose it via the invitation
 
 

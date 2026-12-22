@@ -73,7 +73,7 @@ async def _drafts(db):
 
 def _listen(clinic):
     """A fake SSE connection to observe broadcasts."""
-    return hub.connect(clinic.id, PresentUser(clinic.id, "ZZ", "Observer", "#000"))
+    return hub.connect(clinic.id, PresentUser(clinic.id, "ZZ", "Observer"))
 
 
 def _events(connection):

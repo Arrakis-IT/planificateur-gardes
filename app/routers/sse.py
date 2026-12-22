@@ -26,7 +26,7 @@ SSE_PING_SECONDS = 15
 
 def present_user(user: User) -> PresentUser:
     """Public presence info of a user."""
-    return PresentUser(user.id, user.doctor_code, user.full_name, user.color)
+    return PresentUser(user.id, user.doctor_code, user.full_name)
 
 
 @router.post("/heartbeat", status_code=status.HTTP_204_NO_CONTENT)

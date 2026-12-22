@@ -1,0 +1,102 @@
+/* Doctor colors. GENERATED from app/services/doctor_colors.py by
+   scripts/generate_doctor_colors_css.py: do not edit by hand.
+   --doctor-bg / --doctor-fg: light variant by default, dark variant under
+   [data-theme="dark"]. */
+
+.dc-vif-025 { --doctor-bg: #c34f4b; --doctor-fg: #ffffff; }
+.dc-vif-040 { --doctor-bg: #c0532a; --doctor-fg: #ffffff; }
+.dc-vif-055 { --doctor-bg: #b45c00; --doctor-fg: #ffffff; }
+.dc-vif-070 { --doctor-bg: #a36700; --doctor-fg: #ffffff; }
+.dc-vif-085 { --doctor-bg: #956f00; --doctor-fg: #ffffff; }
+.dc-vif-100 { --doctor-bg: #857500; --doctor-fg: #ffffff; }
+.dc-vif-115 { --doctor-bg: #717b00; --doctor-fg: #ffffff; }
+.dc-vif-130 { --doctor-bg: #548100; --doctor-fg: #ffffff; }
+.dc-vif-145 { --doctor-bg: #268631; --doctor-fg: #ffffff; }
+.dc-vif-160 { --doctor-bg: #008556; --doctor-fg: #ffffff; }
+.dc-vif-175 { --doctor-bg: #00836d; --doctor-fg: #ffffff; }
+.dc-vif-190 { --doctor-bg: #00837e; --doctor-fg: #ffffff; }
+.dc-vif-205 { --doctor-bg: #00818c; --doctor-fg: #ffffff; }
+.dc-vif-220 { --doctor-bg: #007e9a; --doctor-fg: #ffffff; }
+.dc-vif-235 { --doctor-bg: #007cae; --doctor-fg: #ffffff; }
+.dc-vif-250 { --doctor-bg: #1577c8; --doctor-fg: #ffffff; }
+.dc-vif-265 { --doctor-bg: #4a70cd; --doctor-fg: #ffffff; }
+.dc-vif-280 { --doctor-bg: #6869cd; --doctor-fg: #ffffff; }
+.dc-vif-295 { --doctor-bg: #8163c7; --doctor-fg: #ffffff; }
+.dc-vif-310 { --doctor-bg: #945bba; --doctor-fg: #ffffff; }
+.dc-vif-325 { --doctor-bg: #a557aa; --doctor-fg: #ffffff; }
+.dc-vif-340 { --doctor-bg: #b25196; --doctor-fg: #ffffff; }
+.dc-vif-355 { --doctor-bg: #bb4e7f; --doctor-fg: #ffffff; }
+.dc-vif-010 { --doctor-bg: #c14d66; --doctor-fg: #ffffff; }
+.dc-doux-025 { --doctor-bg: #9d6762; --doctor-fg: #ffffff; }
+.dc-doux-040 { --doctor-bg: #9a6856; --doctor-fg: #ffffff; }
+.dc-doux-055 { --doctor-bg: #966b4d; --doctor-fg: #ffffff; }
+.dc-doux-070 { --doctor-bg: #916f47; --doctor-fg: #ffffff; }
+.dc-doux-085 { --doctor-bg: #877143; --doctor-fg: #ffffff; }
+.dc-doux-100 { --doctor-bg: #7e7644; --doctor-fg: #ffffff; }
+.dc-doux-115 { --doctor-bg: #717847; --doctor-fg: #ffffff; }
+.dc-doux-130 { --doctor-bg: #657b4f; --doctor-fg: #ffffff; }
+.dc-doux-145 { --doctor-bg: #597e59; --doctor-fg: #ffffff; }
+.dc-doux-160 { --doctor-bg: #4b7e63; --doctor-fg: #ffffff; }
+.dc-doux-175 { --doctor-bg: #407f6f; --doctor-fg: #ffffff; }
+.dc-doux-190 { --doctor-bg: #3a7f7b; --doctor-fg: #ffffff; }
+.dc-doux-205 { --doctor-bg: #3a7f86; --doctor-fg: #ffffff; }
+.dc-doux-220 { --doctor-bg: #3f7d8f; --doctor-fg: #ffffff; }
+.dc-doux-235 { --doctor-bg: #487a96; --doctor-fg: #ffffff; }
+.dc-doux-250 { --doctor-bg: #54789c; --doctor-fg: #ffffff; }
+.dc-doux-265 { --doctor-bg: #60749e; --doctor-fg: #ffffff; }
+.dc-doux-280 { --doctor-bg: #6e729f; --doctor-fg: #ffffff; }
+.dc-doux-295 { --doctor-bg: #796e9b; --doctor-fg: #ffffff; }
+.dc-doux-310 { --doctor-bg: #836a95; --doctor-fg: #ffffff; }
+.dc-doux-325 { --doctor-bg: #8d698e; --doctor-fg: #ffffff; }
+.dc-doux-340 { --doctor-bg: #946784; --doctor-fg: #ffffff; }
+.dc-doux-355 { --doctor-bg: #996679; --doctor-fg: #ffffff; }
+.dc-doux-010 { --doctor-bg: #9c666e; --doctor-fg: #ffffff; }
+
+[data-theme="dark"] .dc-vif-025 { --doctor-bg: #ff968e; --doctor-fg: #0b0b0c; }
+[data-theme="dark"] .dc-vif-040 { --doctor-bg: #fc9a78; --doctor-fg: #0b0b0c; }
+[data-theme="dark"] .dc-vif-055 { --doctor-bg: #f6a064; --doctor-fg: #0b0b0c; }
+[data-theme="dark"] .dc-vif-070 { --doctor-bg: #eba854; --doctor-fg: #0b0b0c; }
+[data-theme="dark"] .dc-vif-085 { --doctor-bg: #ddb04c; --doctor-fg: #0b0b0c; }
+[data-theme="dark"] .dc-vif-100 { --doctor-bg: #cab94f; --doctor-fg: #0b0b0c; }
+[data-theme="dark"] .dc-vif-115 { --doctor-bg: #b5c15b; --doctor-fg: #0b0b0c; }
+[data-theme="dark"] .dc-vif-130 { --doctor-bg: #9cc86e; --doctor-fg: #0b0b0c; }
+[data-theme="dark"] .dc-vif-145 { --doctor-bg: #81cd84; --doctor-fg: #0b0b0c; }
+[data-theme="dark"] .dc-vif-160 { --doctor-bg: #64d09b; --doctor-fg: #0b0b0c; }
+[data-theme="dark"] .dc-vif-175 { --doctor-bg: #45d2b3; --doctor-fg: #0b0b0c; }
+[data-theme="dark"] .dc-vif-190 { --doctor-bg: #2bd1c9; --doctor-fg: #0b0b0c; }
+[data-theme="dark"] .dc-vif-205 { --doctor-bg: #25cede; --doctor-fg: #0b0b0c; }
+[data-theme="dark"] .dc-vif-220 { --doctor-bg: #3ccaef; --doctor-fg: #0b0b0c; }
+[data-theme="dark"] .dc-vif-235 { --doctor-bg: #58c4fd; --doctor-fg: #0b0b0c; }
+[data-theme="dark"] .dc-vif-250 { --doctor-bg: #7cbdff; --doctor-fg: #0b0b0c; }
+[data-theme="dark"] .dc-vif-265 { --doctor-bg: #95b6ff; --doctor-fg: #0b0b0c; }
+[data-theme="dark"] .dc-vif-280 { --doctor-bg: #a9afff; --doctor-fg: #0b0b0c; }
+[data-theme="dark"] .dc-vif-295 { --doctor-bg: #bda7ff; --doctor-fg: #0b0b0c; }
+[data-theme="dark"] .dc-vif-310 { --doctor-bg: #d0a0f4; --doctor-fg: #0b0b0c; }
+[data-theme="dark"] .dc-vif-325 { --doctor-bg: #e19ae4; --doctor-fg: #0b0b0c; }
+[data-theme="dark"] .dc-vif-340 { --doctor-bg: #ee96d1; --doctor-fg: #0b0b0c; }
+[data-theme="dark"] .dc-vif-355 { --doctor-bg: #f794bb; --doctor-fg: #0b0b0c; }
+[data-theme="dark"] .dc-vif-010 { --doctor-bg: #fd94a5; --doctor-fg: #0b0b0c; }
+[data-theme="dark"] .dc-doux-025 { --doctor-bg: #dba9a4; --doctor-fg: #0b0b0c; }
+[data-theme="dark"] .dc-doux-040 { --doctor-bg: #daab9b; --doctor-fg: #0b0b0c; }
+[data-theme="dark"] .dc-doux-055 { --doctor-bg: #d6ae94; --doctor-fg: #0b0b0c; }
+[data-theme="dark"] .dc-doux-070 { --doctor-bg: #d1b18e; --doctor-fg: #0b0b0c; }
+[data-theme="dark"] .dc-doux-085 { --doctor-bg: #c9b58c; --doctor-fg: #0b0b0c; }
+[data-theme="dark"] .dc-doux-100 { --doctor-bg: #c0b98d; --doctor-fg: #0b0b0c; }
+[data-theme="dark"] .dc-doux-115 { --doctor-bg: #b6bc91; --doctor-fg: #0b0b0c; }
+[data-theme="dark"] .dc-doux-130 { --doctor-bg: #abc098; --doctor-fg: #0b0b0c; }
+[data-theme="dark"] .dc-doux-145 { --doctor-bg: #a0c2a0; --doctor-fg: #0b0b0c; }
+[data-theme="dark"] .dc-doux-160 { --doctor-bg: #97c4aa; --doctor-fg: #0b0b0c; }
+[data-theme="dark"] .dc-doux-175 { --doctor-bg: #8fc4b5; --doctor-fg: #0b0b0c; }
+[data-theme="dark"] .dc-doux-190 { --doctor-bg: #8bc4c0; --doctor-fg: #0b0b0c; }
+[data-theme="dark"] .dc-doux-205 { --doctor-bg: #8ac3c9; --doctor-fg: #0b0b0c; }
+[data-theme="dark"] .dc-doux-220 { --doctor-bg: #8dc1d2; --doctor-fg: #0b0b0c; }
+[data-theme="dark"] .dc-doux-235 { --doctor-bg: #93bed8; --doctor-fg: #0b0b0c; }
+[data-theme="dark"] .dc-doux-250 { --doctor-bg: #9bbbdd; --doctor-fg: #0b0b0c; }
+[data-theme="dark"] .dc-doux-265 { --doctor-bg: #a5b7de; --doctor-fg: #0b0b0c; }
+[data-theme="dark"] .dc-doux-280 { --doctor-bg: #afb4de; --doctor-fg: #0b0b0c; }
+[data-theme="dark"] .dc-doux-295 { --doctor-bg: #bab0da; --doctor-fg: #0b0b0c; }
+[data-theme="dark"] .dc-doux-310 { --doctor-bg: #c3add4; --doctor-fg: #0b0b0c; }
+[data-theme="dark"] .dc-doux-325 { --doctor-bg: #cbabcd; --doctor-fg: #0b0b0c; }
+[data-theme="dark"] .dc-doux-340 { --doctor-bg: #d2a9c3; --doctor-fg: #0b0b0c; }
+[data-theme="dark"] .dc-doux-355 { --doctor-bg: #d7a8b9; --doctor-fg: #0b0b0c; }
+[data-theme="dark"] .dc-doux-010 { --doctor-bg: #daa8af; --doctor-fg: #0b0b0c; }

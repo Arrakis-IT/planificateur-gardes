@@ -11,7 +11,7 @@
     <tbody>
       {% for doctor, vacation_days, desiderata_days in doctors %}
       <tr>
-        <td><span class="code" style="--doctor-color: {{ doctor.color }}">{{ doctor.doctor_code }}</span> {{ doctor.full_name }}</td>
+        <td><span class="code dc-{{ doctor.color }}">{{ doctor.doctor_code }}</span> {{ doctor.full_name }}</td>
         <td class="num">{{ vacation_days }}</td>
         <td class="num">{{ desiderata_days }}</td>
       </tr>

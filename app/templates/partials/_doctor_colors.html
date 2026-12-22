@@ -1,0 +1,31 @@
+{# "Couleur des médecins": a color picker per doctor. Needs `appearance` (see
+   app/routers/appearance.py). Swapped in place after an HTMX change; the picker of
+   `appearance.open_doctor_id` stays unfolded. Without JS, the button submits the form. #}
+{% import "partials/_macros.html" as m %}
+<div id="doctor-colors">
+{% if appearance.doctors %}
+<h3>Couleur des médecins</h3>
+<table class="table doctor-colors">
+  <tbody>
+  {% for doctor in appearance.doctors %}
+    <tr>
+      <td><span class="code dc-{{ doctor.color }}">{{ doctor.doctor_code }}</span> {{ doctor.full_name }}</td>
+      <td>
+        <details class="color-details"{{ ' open' if doctor.id == appearance.open_doctor_id }}>
+          <summary><span class="swatch color-preview dc-{{ doctor.color }}" aria-hidden="true"></span> Changer la couleur</summary>
+          <form method="post" action="{{ appearance.color_action }}" class="color-form" data-color-picker
+                hx-post="{{ appearance.color_action }}" hx-trigger="change delay:400ms" hx-sync="this:replace"
+                hx-target="#doctor-colors" hx-swap="outerHTML">
+            {{ csrf_input(request) }}
+            <input type="hidden" name="user_id" value="{{ doctor.id }}">
+            {{ m.color_picker('c-' ~ doctor.id, doctor.color, appearance.usage, doctor.doctor_code, 'Couleur de ' ~ doctor.full_name) }}
+            <noscript><button type="submit">Enregistrer</button></noscript>
+          </form>
+        </details>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+</div>

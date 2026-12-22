@@ -18,6 +18,7 @@ STATIC_DIR = Path(__file__).resolve().parent / "static"
 # Files (relative to /static) of the static shell, precached by the service worker.
 PRECACHE = (
     "css/app.css",
+    "css/doctor-colors.css",
     "js/app.js",
     "js/htmx.min.js",
     "fonts/inter-latin.woff2",

@@ -215,7 +215,7 @@ async def test_expired_generations_are_archived_and_stay_visible(client, db, tea
 
     # History: November still shows its doctors, read-only.
     page = (await client.get("/mois?mois=2026-11")).text
-    assert page.count('class="cell-doctor"') == 30
+    assert page.count('class="cell-doctor dc-') == 30
     assert "planification archivée" in page
     assert "/resultats/jour/2026-11-" not in page  # no edit links
     days = await planning.build_days(db, clinic.id, date(2026, 11, 10), date(2026, 11, 10))
@@ -274,7 +274,8 @@ async def test_calendar_shows_the_union_and_edits_reach_each_generation(client, 
     december = (await client.get("/mois?mois=2026-12")).text
     january = (await client.get("/mois?mois=2027-01")).text
     assert (
-        december.count('class="cell-doctor"') == 31 and january.count('class="cell-doctor"') == 31
+        december.count('class="cell-doctor dc-') == 31
+        and january.count('class="cell-doctor dc-') == 31
     )
 
     for day in ("2026-12-15", "2027-01-15"):

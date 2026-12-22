@@ -40,11 +40,10 @@ class PresentUser:
     user_id: uuid.UUID
     code: str
     name: str
-    color: str
 
     def as_dict(self) -> dict[str, str]:
         """JSON-friendly representation (no ids sent to browsers)."""
-        return {"code": self.code, "name": self.name, "color": self.color}
+        return {"code": self.code, "name": self.name}
 
 
 @dataclass(eq=False)  # identity semantics: connections live in sets

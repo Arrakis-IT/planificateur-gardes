@@ -74,7 +74,7 @@ async def test_month_view(client, db, fixed_today, clinic_with_plan):
     await login(client, "nr@ex.lu")
     page = await client.get("/mois?mois=2027-05")
     assert page.status_code == 200
-    assert page.text.count('class="cell-doctor"') == 30  # 31 days - 1 unassigned
+    assert page.text.count('class="cell-doctor dc-') == 30  # 31 days - 1 unassigned
     assert 'class="cell-doctor xx"' in page.text
     assert "mois=2027-04" in page.text and "mois=2027-06" in page.text
     outside = await client.get("/mois?mois=2027-07")
