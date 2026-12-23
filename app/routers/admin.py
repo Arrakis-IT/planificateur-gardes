@@ -21,7 +21,7 @@ from app.dependencies import (
 from app.models import Clinic, User
 from app.repositories import clinics as clinics_repo
 from app.repositories import users as users_repo
-from app.schemas.forms import ClinicForm, ProfileForm, UserCreateForm
+from app.schemas.forms import ClinicForm, DeleteConfirmForm, ProfileForm, UserCreateForm
 from app.services import audit
 from app.services.auth import is_user_allowed, revoke_user_sessions, send_invitation, set_password
 from app.services.doctors import DoctorCodeError
@@ -390,10 +390,20 @@ async def user_toggle_active(
 
 @router.post("/users/{user_id}/delete")
 async def user_delete(
-    request: Request, user_id: uuid.UUID, db: DbSession, auth: SuperadminAuth
+    request: Request,
+    user_id: uuid.UUID,
+    form: Annotated[DeleteConfirmForm, Form()],
+    db: DbSession,
+    auth: SuperadminAuth,
 ) -> Response:
-    """Delete a user (sessions and reset tokens cascade)."""
+    """Delete a user (sessions and reset tokens cascade); the confirmation box is required."""
     user = await _get_user_or_404(db, user_id)
+    if form.confirm != "yes":
+        return _redirect(
+            USERS_PAGE,
+            "Cochez « Je confirme la suppression » pour supprimer cet utilisateur.",
+            "error",
+        )
     if user.id == auth.real_user.id:
         return _redirect(USERS_PAGE, "Vous ne pouvez pas vous supprimer vous-même.", "error")
     if await must_keep_group_admin(db, user):

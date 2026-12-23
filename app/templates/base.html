@@ -41,8 +41,9 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        {# White-letter logo in both themes: it sits on the header gradient (light) or on the dark surface. #}
-        <img class="brand-logo" src="{{ static_url('img/arrakis-logo-on-dark.png') }}" alt="" width="40" height="40">
+        {# Dark letters on the light (pastel) header, white letters on the dark one. #}
+        <img class="brand-logo on-light" src="{{ static_url('img/arrakis-logo.png') }}" alt="" width="40" height="40">
+        <img class="brand-logo on-dark" src="{{ static_url('img/arrakis-logo-on-dark.png') }}" alt="" width="40" height="40">
         <div class="brand-title">
           <a href="{{ '/admin' if admin_page else '/' }}" class="brand-link">Planificateur des gardes</a>
           {% if admin_page or (auth and auth.is_superadmin and not auth.clinic) %}<span class="subtitle">Administration</span>

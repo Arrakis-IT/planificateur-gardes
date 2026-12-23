@@ -8,9 +8,11 @@ and error markers, holiday border): 3:1 (WCAG 1.4.11). Each pair is one that the
 actually draws; translucent backgrounds are composited over the surface.
 """
 
+from pathlib import Path
+
 import pytest
 
-from tests.unit.theme_css import THEMES, color, ratio, variables
+from tests.unit.theme_css import THEMES, color, ratio, raw, variables
 
 WHITE = "#ffffff"
 
@@ -22,7 +24,6 @@ TEXT_PAIRS = [
     ("text", "weekend"),
     ("text", "accent-soft"),
     ("text", "holiday"),
-    ("text", "onsite-fill"),
     ("text", "onsite-soft"),
     ("text", "warn-soft"),  # draft banner
     ("text-label", "surface"),
@@ -62,8 +63,10 @@ NON_TEXT_PAIRS = [
     ("err", "surface"),
     ("warn", "surface"),
     ("desiderata", "surface"),
-    ("holiday-border", "holiday"),
-    ("holiday-border", "surface"),
+    # Selected day of the mini calendars (action color) against a free one.
+    ("primary", "surface"),
+    ("primary", "weekend"),
+    ("primary", "accent-soft"),  # a hovered free day
 ]
 
 
@@ -81,10 +84,40 @@ def test_non_text_contrast(theme, signal, background):
     assert value >= 3, f"{theme}: {signal} on {background} = {value:.2f}"
 
 
-@pytest.mark.parametrize("background", ["header-start", "primary", "primary-end"])
-def test_light_header_text(background):
-    """White header text on every stop of the light header gradient."""
-    assert ratio(color("light", WHITE), color("light", background)) >= 4.5
+HEADER_STOPS = ["header-bg-1", "header-bg-2", "header-bg-3"]
+
+
+@pytest.mark.parametrize("stop", HEADER_STOPS)
+def test_light_header_on_its_pastel_gradient(stop):
+    """Light header: text (title, menu) and secondary text (greeting, group name) at 4.5:1,
+    the active underline, the theme button border and the focus ring at 3:1, on every stop
+    of the gradient. --text-muted and --accent fall short there: the header uses
+    --text-label and --primary instead."""
+    background = color("light", stop)
+    assert ratio(color("light", "text"), background) >= 4.5
+    assert ratio(color("light", "text-label"), background) >= 4.5
+    assert ratio(color("light", "primary"), background) >= 3
+    assert ratio(color("light", "text-muted"), background) < 4.5  # why it is not used
+    assert ratio(color("light", "accent"), background) < 3
+
+
+def test_light_header_uses_those_tokens():
+    css = (Path(__file__).parents[2] / "app/static/css/app.css").read_text("utf-8")
+    block = css[css.index(".topbar {") :]
+    block = block[: block.index("}")]
+    assert "--header-fg: var(--text);" in block
+    assert "--header-muted: var(--text-label);" in block
+    assert "--header-active: var(--primary);" in block
+    assert "var(--header-bg-1), var(--header-bg-2), var(--header-bg-3)" in block
+    assert (
+        raw("light", "header-bg-1"),
+        raw("light", "header-bg-2"),
+        raw("light", "header-bg-3"),
+    ) == (
+        "#d5f0ec",
+        "#dbe6fd",
+        "#e2e0fa",
+    )
 
 
 def test_dark_header_text():
@@ -104,11 +137,9 @@ def test_both_themes_define_the_app_variables():
         "ok",
         "ok-soft",
         "onsite",
-        "onsite-fill",
         "onsite-soft",
         "onsite-text",
         "holiday",
-        "holiday-border",
         "weekend",
         "desiderata",
         "desiderata-soft",

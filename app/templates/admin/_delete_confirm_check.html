@@ -1,0 +1,7 @@
+{# Required box of a delete form: the extra step without JS (the server refuses a delete
+   without it). With JS the menu's "Supprimer…" step is the confirmation: app.js checks and
+   hides the box. Needs confirm_id. #}
+<div class="checkbox confirm-check" data-confirm-check>
+  <input type="checkbox" id="{{ confirm_id }}" name="confirm" value="yes" required tabindex="0">
+  <label for="{{ confirm_id }}" class="plain-label">Je confirme la suppression</label>
+</div>

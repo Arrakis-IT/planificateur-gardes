@@ -1,8 +1,10 @@
 {# "Actions ▾" menu of one row of the users table (the same CSRF-protected POST forms as
-   before). Keyboard (app.js): Enter / Space / ↓ open it on the first action, ↑ on the last,
-   arrows move, Home / End, Escape closes and gives the focus back to the button, Tab
-   closes it. The button has tabindex="0": Safari skips buttons without one when tabbing.
-   Without JS the button is hidden and the actions are listed in the cell. #}
+   before). Keyboard (app.js): Enter / Space / ↓ open it on the first action, ↑ on the
+   last, arrows move, Escape closes it and gives the focus back to the button, Tab closes
+   it. The buttons have tabindex="0": Safari skips buttons without one when tabbing.
+   Deleting takes two steps: "Supprimer…" reveals the confirmation form. Without JS the
+   button is hidden, the actions are listed in the cell and the confirmation needs the
+   "Je confirme la suppression" box (checked by the server too). #}
 {% set can_impersonate = not u.is_superadmin and u.active and u.clinic and u.clinic.active %}
 {% set is_self = u.id == auth.real_user.id %}
 <div class="menu" data-menu>
@@ -31,7 +33,8 @@
             aria-expanded="false" aria-controls="delete-{{ u.id }}">Supprimer…</button>
     <form method="post" action="/admin/users/{{ u.id }}/delete" class="menu-confirm" id="delete-{{ u.id }}" role="none">
       {{ csrf_input(request) }}
-      <button type="submit" class="menu-item danger" role="menuitem">Confirmer la suppression</button>
+      {% with confirm_id = 'confirm-delete-' ~ u.id %}{% include "admin/_delete_confirm_check.html" %}{% endwith %}
+      <button type="submit" class="danger" tabindex="0">Confirmer la suppression</button>
     </form>
     {% endif %}
   </div>

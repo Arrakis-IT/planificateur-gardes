@@ -24,9 +24,9 @@ from app.routers.appearance import appearance_context, color_error_response, col
 from app.schemas.forms import (
     CustomHolidayForm,
     DoctorColorForm,
+    GenerationDeleteForm,
     GroupAdminForm,
     MonthLockForm,
-    ReauthForm,
 )
 from app.services import audit
 from app.services import calendar as cal
@@ -476,12 +476,18 @@ async def generation_archive(
 async def generation_delete(
     request: Request,
     generation_id: uuid.UUID,
-    form: Annotated[ReauthForm, Form()],
+    form: Annotated[GenerationDeleteForm, Form()],
     db: DbSession,
     auth: SuperadminAuth,
 ) -> Response:
-    """Delete a generation permanently; requires the superadmin's password again."""
+    """Delete a generation permanently: the confirmation box and the password again."""
     generation = await _generation_or_404(db, generation_id)
+    if form.confirm != "yes":
+        return _redirect(
+            f"/admin/clinic/{generation.clinic_id}/generations",
+            "Cochez « Je confirme la suppression » pour supprimer cette génération.",
+            "error",
+        )
     if not form.password or not verify_password(auth.real_user.password_hash, form.password):
         audit.record(
             db,

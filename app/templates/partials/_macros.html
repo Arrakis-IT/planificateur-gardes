@@ -86,8 +86,9 @@ Mois {{ d|month_label }} verrouillé : aucune modification possible.
 </div>
 {%- endmacro %}
 
-{# Clickable mini-month for /conges and /sur-place (buttons submit the enclosing form).
-   A locked month is shown read-only. #}
+{# Clickable mini-month for /conges, /desiderata and /sur-place (buttons submit the enclosing
+   form). A marked day carries `<marked_class> selected` and aria-pressed="true". A locked
+   month is shown read-only. #}
 {% macro mini_month(first, period, marked, public_holidays, marked_class, locked=False) -%}
 <div class="mini-month{{ ' locked' if locked }}">
   <div class="mini-month-title">{{ first|month_label }}{% if locked %} {{ lock_badge() }}{% endif %}</div>
@@ -99,11 +100,12 @@ Mois {{ d|month_label }} verrouillé : aucune modification possible.
           {% set weekend = d.weekday() >= 5 or d in public_holidays %}
           {% if locked %}
           <button type="button" aria-disabled="true" data-locked-message="{{ locked_message(d) }}"
-                  class="cal-day in-range locked{{ ' weekend' if weekend }}{{ ' ' ~ marked_class if d in marked }}"
+                  aria-pressed="{{ 'true' if d in marked else 'false' }}"
+                  class="cal-day in-range locked{{ ' weekend' if weekend }}{{ ' ' ~ marked_class ~ ' selected' if d in marked }}"
                   title="{{ d|long_date }} — mois verrouillé">{{ d.day }}</button>
           {% else %}
           <button type="submit" name="date" value="{{ d.isoformat() }}"
-                  class="cal-day in-range{{ ' weekend' if weekend }}{{ ' ' ~ marked_class if d in marked }}"
+                  class="cal-day in-range{{ ' weekend' if weekend }}{{ ' ' ~ marked_class ~ ' selected' if d in marked }}"
                   title="{{ d|long_date }}{{ ' — ' ~ public_holidays[d] if d in public_holidays }}"
                   aria-pressed="{{ 'true' if d in marked else 'false' }}">{{ d.day }}</button>
           {% endif %}
@@ -114,4 +116,10 @@ Mois {{ d|month_label }} verrouillé : aucune modification possible.
     {% endfor %}
   </div>
 </div>
+{%- endmacro %}
+
+{# Calendar navigation button: full text on large screens, a short one on phones (app.css
+   .pager-long / .pager-short); the accessible name is always the full label. #}
+{% macro pager_link(href, label, long, short) -%}
+<a href="{{ href }}" aria-label="{{ label }}"><span class="pager-long" aria-hidden="true">{{ long }}</span><span class="pager-short" aria-hidden="true">{{ short }}</span></a>
 {%- endmacro %}

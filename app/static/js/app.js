@@ -272,6 +272,18 @@
     root.querySelectorAll('[data-menu] [role="menuitem"]').forEach(function (item) {
       item.tabIndex = -1;
     });
+    // With JS, "Supprimer…" then the confirmation button is the extra step: the box that
+    // stands for it without JS is checked and hidden (app.css .js .confirm-check).
+    root.querySelectorAll("[data-menu] [data-confirm-check] input").forEach(function (box) {
+      box.checked = true;
+    });
+  }
+  function firstControl(form) {
+    var controls = form.querySelectorAll("input:not([type=hidden]), button, select, textarea");
+    for (var i = 0; i < controls.length; i++) {
+      if (controls[i].getClientRects().length > 0) return controls[i];
+    }
+    return null;
   }
   initMenus(document);
   document.body.addEventListener("htmx:afterSettle", function (event) {
@@ -290,10 +302,14 @@
     if (toggle) {
       var confirm = document.getElementById(toggle.getAttribute("aria-controls"));
       if (confirm) {
+        var owner = toggle.closest("[data-menu]");
+        owner.querySelectorAll(".menu-confirm.open").forEach(function (other) {
+          if (other !== confirm) other.classList.remove("open");
+        });
         confirm.classList.add("open");
         toggle.setAttribute("aria-expanded", "true");
-        var confirmItem = confirm.querySelector('[role="menuitem"]');
-        if (confirmItem) confirmItem.focus();
+        var control = firstControl(confirm);
+        if (control) control.focus();
       }
       return;
     }
@@ -316,6 +332,19 @@
       return;
     }
     if (!isOpen) return;
+    // Inside a confirmation form (password, box, button): Tab moves as usual and closes the
+    // menu once the focus leaves it; Escape closes it.
+    if (target.getAttribute("role") !== "menuitem") {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeMenu(menu, true);
+      } else if (event.key === "Tab") {
+        window.setTimeout(function () {
+          if (!menu.contains(document.activeElement)) closeMenu(menu, false);
+        }, 0);
+      }
+      return;
+    }
     var items = menuItems(list);
     var index = items.indexOf(target);
     var next = null;

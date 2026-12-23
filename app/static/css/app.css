@@ -14,11 +14,9 @@
   --ok: #15803d;
   --ok-soft: #f0fdf4;
   --onsite: #a16207;        /* border / marker, 3:1 on surface and --onsite-soft */
-  --onsite-fill: #fcd34d;   /* on-site day in the mini calendars, --text on it */
   --onsite-soft: #fef9e7;
   --onsite-text: #854d0e;
   --holiday: #d1d5db;       /* --text on it */
-  --holiday-border: #6b7280;
   --weekend: #f3f4f6;       /* muted text switches to --text-label on it (see .weekend) */
   /* Desiderata: amber, distinct from the grey vacations (contrast checked in
      tests/unit/test_desiderata_contrast.py). */
@@ -30,6 +28,12 @@
   --read-only-bg: #1f3a5f;
   --hatch: rgba(0, 0, 0, 0.05);
   --backdrop: rgba(17, 24, 39, 0.5);
+  /* Header gradient stops (light theme only; the dark header is the plain surface). */
+  --header-bg-1: #d5f0ec;
+  --header-bg-2: #dbe6fd;
+  --header-bg-3: #e2e0fa;
+  /* Select arrow in --text-muted (a data: URL, allowed by img-src; no style attribute). */
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 }
 [data-theme="dark"] {
@@ -41,11 +45,9 @@
   --ok: #4ade80;
   --ok-soft: #10241a;
   --onsite: #eab308;
-  --onsite-fill: #854d0e;
   --onsite-soft: #2a2410;
   --onsite-text: #fcd34d;
   --holiday: #3f3f46;
-  --holiday-border: #a1a1aa;
   --weekend: #1c1c1f;
   --desiderata: #f5b14c;
   --desiderata-soft: #2b2112;
@@ -55,6 +57,7 @@
   --read-only-bg: #1f3a5f;
   --hatch: rgba(255, 255, 255, 0.06);
   --backdrop: rgba(0, 0, 0, 0.6);
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 * { box-sizing: border-box; }
@@ -78,16 +81,18 @@ h2 { font-size: 20px; line-height: 28px; font-weight: 600; margin-top: 8px; }
 
 .app { max-width: 1200px; margin: 0 auto; padding: 24px; }
 
-/* --- Header: brand gradient in the light theme, surface + accent line in the dark one ---- */
+/* --- Header: pastel gradient with dark text (light theme), surface + accent line (dark) --- */
 .topbar {
-  --header-fg: #ffffff;
-  --header-muted: #ffffff;
-  background: linear-gradient(135deg, var(--header-start) 0%, var(--primary) 55%, var(--primary-end) 100%);
+  --header-fg: var(--text);
+  --header-muted: var(--text-label);  /* --text-muted is below 4.5:1 on the gradient */
+  --header-active: var(--primary);    /* --accent is below 3:1 on the gradient */
+  background: linear-gradient(90deg, var(--header-bg-1), var(--header-bg-2), var(--header-bg-3));
   color: var(--header-fg);
 }
 [data-theme="dark"] .topbar {
   --header-fg: var(--text);
   --header-muted: var(--text-muted);
+  --header-active: var(--link);
   background: var(--surface);
   border-top: 3px solid var(--accent);
   border-bottom: 1px solid var(--border);
@@ -98,6 +103,9 @@ h2 { font-size: 20px; line-height: 28px; font-weight: 600; margin-top: 8px; }
 }
 .brand { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 12px; min-width: 0; }
 .brand-logo { width: 40px; height: 40px; grid-row: span 2; }
+/* Dark letters on the light header, white letters on the dark one. */
+.brand-logo.on-dark, [data-theme="dark"] .brand-logo.on-light { display: none; }
+[data-theme="dark"] .brand-logo.on-dark { display: block; }
 .brand-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 10px; min-width: 0; }
 .brand-link {
   font-family: var(--font-display); font-size: 20px; line-height: 28px; font-weight: 700;
@@ -113,9 +121,9 @@ h2 { font-size: 20px; line-height: 28px; font-weight: 600; margin-top: 8px; }
   padding: 4px 0; border-bottom: 2px solid transparent;
 }
 .nav a:hover, .nav button.link:hover { color: var(--header-fg); border-bottom-color: currentColor; }
-.nav a.active { font-weight: 700; border-bottom-color: currentColor; }
+.nav a.active { font-weight: 700; border-bottom: 3px solid var(--header-active); }
 [data-theme="dark"] .nav a.active { color: var(--link); }
-.topbar :focus-visible { outline-color: currentColor; }
+.topbar :focus-visible { outline-color: var(--header-active); }
 [data-theme="dark"] .topbar :focus-visible { outline-color: var(--accent); }
 
 /* Theme switch: icon-only button, hidden until js/theme.js wires it (no JS: light theme). */
@@ -124,7 +132,7 @@ button.theme-toggle {
   width: 40px; height: 40px; min-height: 40px; padding: 0; border-radius: var(--radius-full);
   border: 2px solid currentColor; background: transparent; color: var(--header-fg);
 }
-button.theme-toggle:hover { background: rgba(255, 255, 255, 0.15); color: var(--header-fg); }
+button.theme-toggle:hover { background: rgba(255, 255, 255, 0.55); color: var(--header-fg); }
 [data-theme="dark"] button.theme-toggle { border-color: var(--border-strong); }
 [data-theme="dark"] button.theme-toggle:hover { background: var(--surface-muted); border-color: var(--accent); }
 .theme-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2;
@@ -151,6 +159,8 @@ button.theme-toggle:hover { background: rgba(255, 255, 255, 0.15); color: var(--
 .legal h2 { margin-top: 20px; }
 .legal p, .legal li { line-height: 1.6; }
 .legal .updated { color: var(--text-muted); font-size: 12px; }
+/* Long URLs and email addresses break instead of widening the page on a phone. */
+.legal p, .legal li, .legal dd, .legal a { overflow-wrap: anywhere; }
 
 .panel {
   background: var(--surface);
@@ -200,11 +210,23 @@ input[type="text"], input[type="email"], input[type="password"], input[type="dat
   background: var(--surface);
   color: var(--text);
 }
+/* Selects: own arrow 12 px from the right edge; the text never runs under it. */
+select {
+  appearance: none; -webkit-appearance: none;
+  /* As wide as its longest option (the line grows, nothing is cut), at least the field. */
+  width: auto; min-width: 100%;
+  padding-right: 40px;
+  background-image: var(--select-arrow);
+  background-repeat: no-repeat; background-position: right 12px center; background-size: 16px 16px;
+  text-overflow: ellipsis;
+}
+select::-ms-expand { display: none; }
 input::placeholder { color: var(--text-muted); }
 input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--focus-ring); }
 input[type="checkbox"], input[type="radio"] { width: 18px; height: 18px; accent-color: var(--accent); }
 /* Fields and selects sized to their content instead of the whole row. */
 input.fit, select.fit { width: auto; max-width: 100%; }
+select.fit { min-width: 0; }
 input.fit { width: 32ch; }
 
 /* Buttons: outline by default, gradient for the main action (flat in the dark theme).
@@ -247,12 +269,17 @@ button.link:hover { color: var(--link); background: none; }
 .row { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
 .row .grow { flex: 1 1 240px; }
 .inline { display: inline; }
+/* Wrapping row of fields: a field never gets narrower than its content (a select keeps
+   its longest option), the fields of a line share the remaining width. */
 .grid-form {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 14px;
-  align-items: end;
+  align-items: flex-end;
 }
+.grid-form > * { flex: 1 1 220px; }
+/* A date has a fixed length: its field does not stretch over a whole line. */
+.grid-form > :has(> input[type="date"]) { flex-grow: 0; }
 .checkbox { display: flex; gap: 8px; align-items: center; }
 .checkbox label { margin: 0; }
 .radio { display: flex; gap: 8px; align-items: flex-start; }
@@ -391,7 +418,9 @@ details[open] { display: block; margin-top: 6px; }
 .table-scroll { overflow-x: visible; }
 .empty-state { color: var(--text-muted); font-style: italic; padding: 12px; text-align: center; }
 
-.pager { display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; font-size: 14px; }
+.pager { display: flex; gap: 8px 14px; align-items: center; flex-wrap: wrap; font-size: 14px; }
+/* Calendar navigation: full labels on large screens, short ones on phones (same height). */
+.pager-short { display: none; }
 
 .badges { display: flex; gap: 6px; flex-wrap: wrap; }
 .badge.onsite-badge { background: var(--onsite-soft); color: var(--onsite-text); border: 1px solid var(--onsite); }
@@ -508,20 +537,30 @@ button.month-cell { width: 100%; margin: 0; font: inherit; color: inherit; }
   border: 1px solid transparent; border-radius: 4px; padding: 0; user-select: none;
   font-family: inherit; font-weight: 400; background: transparent; color: var(--text);
 }
-button.cal-day { cursor: pointer; transition: all 0.1s; }
+button.cal-day { cursor: pointer; transition: background-color 0.1s, border-color 0.1s; }
 .cal-day.in-range { background: var(--surface); border-color: var(--border); }
-button.cal-day.in-range:not(.locked):hover { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
 .cal-day.out-range { color: var(--text-muted); }
+/* Weekend and public holiday: soft neutral background (muted text uses --text-label there). */
 .cal-day.weekend.in-range { background: var(--weekend); }
-.cal-day.holiday { background: var(--holiday) !important; border-color: var(--holiday-border); color: var(--text); }
-.cal-day.onsite { background: var(--onsite-fill) !important; border-color: var(--onsite); font-weight: 600; color: var(--text); }
-/* Desiderata: faint amber dots + a small asterisk in the corner (vacations are plain grey). */
-.cal-day.desiderata {
-  position: relative; font-weight: 600; border-color: var(--desiderata) !important;
-  background: var(--desiderata-soft) radial-gradient(circle, var(--desiderata-stripe) 1px, transparent 1.5px) 0 0 / 5px 5px !important;
+/* Hover and focus of a free day: soft tint and a strong border, never the selected fill. */
+button.cal-day.in-range:not(.locked):not(.selected):hover {
+  border-color: var(--border-strong); background: var(--accent-soft); color: var(--text);
 }
-.cal-day.desiderata::after {
-  content: "✱"; position: absolute; top: 1px; right: 2px; font-size: 8px; line-height: 1; color: var(--desiderata);
+/* Selected day (vacation, desiderata, on-site): the action color with its "on" text, a thick
+   border and a check mark, so the state does not rely on color alone (aria-pressed="true"). */
+.cal-day.selected, .cal-day.selected.weekend.in-range {
+  position: relative; background: var(--primary); color: var(--on-primary);
+  border: 2px solid var(--text); font-weight: 700;
+}
+/* Not only color: a thick dark border and a corner tab (clear of the day number). */
+.cal-day.selected::after {
+  content: ""; position: absolute; top: 0; right: 0; width: 0; height: 0;
+  border-style: solid; border-width: 0 8px 8px 0;
+  border-color: transparent var(--on-primary) transparent transparent;
+}
+button.cal-day.selected:not(.locked):hover { background: var(--primary-end); color: var(--on-primary); }
+.cal-day.selected.locked {
+  background-image: repeating-linear-gradient(45deg, transparent 0 6px, rgba(255, 255, 255, 0.18) 6px 12px);
 }
 .holiday-summary {
   margin-top: 12px; font-size: 13px; color: var(--text-label); padding: 8px 12px;
@@ -640,7 +679,9 @@ pre.json {
 .title-with-code .code { font-family: var(--font-sans); font-size: 16px; line-height: 24px; padding: 2px 10px; }
 
 /* Users table: a status label on one line, an "Actions ▾" menu per row. */
-.users-table th.actions, .users-table td.actions { width: 1%; text-align: right; }
+.users-table th.actions, .users-table td.actions,
+.generations-table th.actions, .generations-table td.actions { width: 1%; text-align: right; }
+.generations-table td { vertical-align: middle; }
 .users-table td { vertical-align: middle; }
 .users-table td.email { overflow-wrap: anywhere; }
 .users-table .badge { white-space: nowrap; }
@@ -669,8 +710,16 @@ pre.json {
 .menu-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .menu-item.danger, .menu-item.danger:hover, .menu-item.danger:focus-visible { color: var(--danger); }
 .menu-separator { border: 0; border-top: 1px solid var(--border); margin: 6px 0; }
-/* Two-step delete: "Supprimer" reveals the confirmation (no JS: the confirmation is listed). */
+/* Two-step actions: "Supprimer…" / "Archiver…" reveal their confirmation form. Without JS
+   the forms are listed and a delete needs its "Je confirme la suppression" box. */
+.menu-list form.menu-confirm {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+  padding: 8px 12px; max-width: 280px; white-space: normal;
+}
+.menu-confirm p { margin: 0; }
+.menu-confirm input[type="password"] { min-width: 220px; }
 .js .menu-confirm:not(.open) { display: none; }
+.js .confirm-check { display: none; }
 html:not(.js) [data-menu-confirm] { display: none; }
 
 /* Audit log: fixed column widths, details folded, long values cut with the full value in
@@ -706,7 +755,7 @@ html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 }
 .pager a {
   text-decoration: none;
-  display: inline-flex; align-items: center; justify-content: center; min-height: 36px;
+  display: inline-flex; align-items: center; justify-content: center; height: 40px; white-space: nowrap;
   padding: 0 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface);
 }
 .pager a:hover { border-color: var(--accent); background: var(--accent-soft); }
@@ -726,6 +775,9 @@ html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 
 /* --- Mobile (≤ 768 px) ------------------------------------------------------------ */
 @media (max-width: 768px) {
+  /* Label / value pairs one below the other. */
+  .facts { grid-template-columns: 1fr; gap: 2px; }
+  .facts dd { margin-bottom: 8px; }
   .toasts { top: calc(8px + env(safe-area-inset-top)); left: 12px; right: 12px; max-width: none; align-items: stretch; }
   .app { padding: 12px; }
   /* Brand and theme switch on the first line, the nav (admin pages) below. */
@@ -753,6 +805,7 @@ html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
   .color-swatch { width: 40px; height: 40px; font-size: 11px; }
   .color-form.inline-picker .color-picker { width: auto; }
   input.fit { width: 100%; }
+  select { max-width: 100%; }  /* phones: the available width, the option may be cut */
 
   .tabbar {
     display: grid; grid-template-columns: repeat(4, 1fr);
@@ -799,10 +852,18 @@ html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
   .badge { font-size: 13px; padding: 3px 10px; }
 
   /* Week: vertical list, big previous/next buttons. */
-  .pager { width: 100%; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+  .pager {
+    width: 100%; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px;
+    align-items: stretch;
+  }
+  /* Period label on its own line above the two buttons (explicit columns: 1 / -1 spans
+     only the explicit grid). */
+  .pager:has(strong) { grid-template-columns: 1fr 1fr; grid-auto-flow: row; }
   .pager strong { text-align: center; grid-row: 1; grid-column: 1 / -1; }
   .pager:has(strong) a { grid-row: 2; }
-  .pager a { text-align: center; padding: 0 6px; line-height: 1.2; }
+  .pager a { text-align: center; padding: 0 6px; line-height: 1.2; white-space: nowrap; height: 44px; }
+  .pager-long { display: none; }
+  .pager-short { display: inline; }
   .week-row { grid-template-columns: 64px 1fr; padding: 12px 8px; min-height: 64px; }
   .week-row .badges { grid-column: 2; }
   .week-daynum { font-size: 22px; }
@@ -841,7 +902,7 @@ html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
   .table:not(.stats-table) tr { display: block; border-bottom: 1px solid var(--border-strong); padding: 8px 0; }
   .table:not(.stats-table) td { display: block; border: none; padding: 4px 0; }
   .table td.actions { white-space: normal; }
-  .users-table td.actions { width: auto; text-align: left; }
+  .users-table td.actions, .generations-table td.actions { width: auto; text-align: left; }
   .js .menu-list { left: 0; right: auto; }
   /* Audit log: stacked rows on phones; the fixed layout and column widths no longer apply. */
   .audit-table { table-layout: auto; }

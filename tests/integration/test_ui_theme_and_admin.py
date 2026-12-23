@@ -5,10 +5,11 @@
 table, default period of the "Générer" page."""
 
 import re
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
+from app.models import Holiday
 from app.models.scheduling import Generation
 from app.static_assets import static_url
 from tests.conftest import login
@@ -95,8 +96,15 @@ async def test_users_table_action_menus(client, make_clinic, make_user):
         "Réinitialiser le MDP",
         "Désactiver",
         "Supprimer…",
-        "Confirmer la suppression",
     ]
+    # Without JS the delete needs the required "Je confirme la suppression" box.
+    assert re.search(
+        r'<input type="checkbox" id="confirm-delete-[^"]+" name="confirm" '
+        r'value="yes" required',
+        doctor_menu,
+    )
+    assert "Je confirme la suppression" in doctor_menu
+    assert "Confirmer la suppression</button>" in doctor_menu
     # Same POST forms (with CSRF) as before, delete last, red, after a separator.
     for action in ("impersonate", "reset-password", "toggle-active", "delete"):
         assert f'action="/admin/users/{doctor.id}/{action}"' in doctor_menu
@@ -115,10 +123,45 @@ async def test_users_table_action_menus(client, make_clinic, make_user):
         "Réinitialiser le MDP",
         "Activer",
         "Supprimer…",
-        "Confirmer la suppression",
     ]
     # Oneself (superadmin): no impersonation, no deactivation, no deletion.
     assert _labels(_menu(page, admin.id)) == ["Réinitialiser le MDP"]
+
+
+async def test_generations_table_action_menu(client, db, make_clinic, make_user):
+    clinic = await make_clinic()
+    await make_user("admin@ex.lu", "Juan Admin", is_superadmin=True)
+    active = Generation(
+        clinic_id=clinic.id, period_from=date(2027, 1, 1), period_to=date(2027, 1, 31)
+    )
+    archived = Generation(
+        clinic_id=clinic.id,
+        period_from=date(2026, 11, 1),
+        period_to=date(2026, 11, 30),
+        archived_at=datetime(2026, 12, 20, tzinfo=UTC),
+    )
+    db.add_all([active, archived])
+    await db.commit()
+    await login(client, "admin@ex.lu")
+    page = (await client.get(f"/admin/clinic/{clinic.id}/generations")).text
+
+    def menu(generation_id) -> str:  # type: ignore[no-untyped-def]
+        start = page.index(f'id="gen-actions-{generation_id}"')
+        return page[page.rindex("<button", 0, start) : page.index("</td>", start)]
+
+    active_menu = menu(active.id)
+    assert 'aria-haspopup="menu"' in active_menu and 'tabindex="0"' in active_menu
+    assert _labels(active_menu) == ["Archiver…", "Supprimer…"]
+    assert active_menu.index('class="menu-separator"') < active_menu.index("Supprimer…")
+    assert 'class="menu-item danger"' in active_menu
+    assert f'action="/admin/generations/{active.id}/archive"' in active_menu
+    assert f'action="/admin/generations/{active.id}/delete"' in active_menu
+    assert f'id="confirm-delete-gen-{active.id}" name="confirm" value="yes" required' in (
+        active_menu
+    )
+    assert 'type="password"' in active_menu
+    # An archived generation can only be deleted.
+    assert _labels(menu(archived.id)) == ["Supprimer…"]
 
 
 async def test_users_table_status_on_one_line(client, db, make_clinic, make_user):
@@ -186,3 +229,75 @@ async def test_generate_defaults_after_the_last_active_generation(
     await db.commit()
     await login(client, "nr@ex.lu")
     assert _period((await client.get("/generer")).text) == ("2027-02-01", "2027-02-28")
+
+
+# Short texts of the calendar navigation on phones (angle quotation marks).
+PREV, NEXT = "\u2039 Préc.", "Suiv. \u203a"
+
+
+# --- Calendar navigation and day buttons ----------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("path", "nav_label", "links"),
+    [
+        (
+            "/mois",
+            "Navigation entre les mois",
+            [("Mois précédent", PREV), ("Ce mois-ci", "Ce mois"), ("Mois suivant", NEXT)],
+        ),
+        (
+            "/semaine?date=2027-03-10",
+            "Navigation entre les semaines",
+            [
+                ("Semaine précédente", PREV),
+                ("Aujourd'hui", "Aujourd'hui"),
+                ("Semaine suivante", NEXT),
+            ],
+        ),
+        (
+            "/conges",
+            "Navigation entre les périodes",
+            [("Période précédente", PREV), ("Période suivante", NEXT)],
+        ),
+        (
+            "/desiderata",
+            "Navigation entre les périodes",
+            [("Période précédente", PREV), ("Période suivante", NEXT)],
+        ),
+        (
+            "/sur-place",
+            "Navigation entre les périodes",
+            [("Période précédente", PREV), ("Période suivante", NEXT)],
+        ),
+    ],
+)
+async def test_calendar_pager_full_and_short_labels(
+    client, make_clinic, make_user, path, nav_label, links
+):
+    await make_user("nr@ex.lu", "Nicolas Rousseau", clinic=await make_clinic())
+    await login(client, "nr@ex.lu")
+    page = (await client.get(path)).text
+    start = page.index(f'<nav class="pager pager-buttons" aria-label="{nav_label}">')
+    nav = page[start : page.index("</nav>", start)]
+    found = re.findall(
+        r'<a href="[^"]+" aria-label="([^"]+)"><span class="pager-long" aria-hidden="true">'
+        r'[^<]+</span><span class="pager-short" aria-hidden="true">([^<]+)</span></a>',
+        nav.replace("&#39;", "'"),
+    )
+    assert found == links
+
+
+async def test_vacation_days_are_toggle_buttons(client, db, make_clinic, make_user):
+    clinic = await make_clinic()
+    doctor = await make_user("nr@ex.lu", "Nicolas Rousseau", clinic=clinic)
+    day = date.today().replace(day=1) + timedelta(days=40)
+    db.add(Holiday(user_id=doctor.id, clinic_id=clinic.id, date=day))
+    await db.commit()
+    await login(client, "nr@ex.lu")
+    page = (await client.get("/conges")).text
+    buttons = re.findall(r'<button[^>]*class="cal-day in-range[^"]*"[^>]*>', page)
+    assert buttons and all("aria-pressed=" in b for b in buttons)
+    selected = [b for b in buttons if 'aria-pressed="true"' in b]
+    assert len(selected) == 1 and " selected" in selected[0]
+    assert all(" selected" not in b for b in buttons if 'aria-pressed="false"' in b)

@@ -63,7 +63,7 @@ async def test_toggle_htmx_and_plain_audited(client, db, team):
     )
     assert fragment.status_code == 200
     assert fragment.text.lstrip().startswith('<div id="desiderata-calendar">')
-    assert 'class="cal-day in-range desiderata"' in fragment.text
+    assert 'class="cal-day in-range desiderata selected"' in fragment.text
     assert "1 jour de desiderata sur cette période." in fragment.text
     assert await _desiderata(db, nr) == {date(2027, 2, 15)}
     assert await db.scalar(select(func.count(Holiday.id))) == 0  # not a vacation
