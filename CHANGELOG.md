@@ -24,6 +24,8 @@ All notable changes to this project are documented here. The format follows
   URL of their `@font-face` (`type="font/woff2"`, `crossorigin`). The former preload used a
   `?v=` URL that `@font-face` never requests: a second download the browser reported as
   unused.
+- `<meta name="mobile-web-app-capable" content="yes">` next to the Apple one (kept: iOS
+  still reads it); Chrome reported the Apple name alone as deprecated.
 
 ## [0.14.0] - 2026-12-23
 

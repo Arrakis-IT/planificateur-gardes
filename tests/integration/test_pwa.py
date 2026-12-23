@@ -88,6 +88,10 @@ async def test_pages_link_manifest_and_icons(client):
     assert '<link rel="manifest" href="/manifest.webmanifest">' in page.text
     assert 'name="theme-color"' in page.text and 'rel="apple-touch-icon"' in page.text
     assert "viewport-fit=cover" in page.text
+    # Standard name (Chrome warns that the Apple one alone is deprecated); iOS still reads
+    # the Apple one.
+    assert '<meta name="mobile-web-app-capable" content="yes">' in page.text
+    assert '<meta name="apple-mobile-web-app-capable" content="yes">' in page.text
 
 
 @pytest.mark.db
