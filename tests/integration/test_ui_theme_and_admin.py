@@ -4,8 +4,10 @@
 """Design system UI: theme switch in the base template, "Actions ▾" menu of the users
 table, default period of the "Générer" page."""
 
+import posixpath
 import re
 from datetime import UTC, date, datetime, timedelta
+from pathlib import Path
 
 import pytest
 
@@ -301,3 +303,61 @@ async def test_vacation_days_are_toggle_buttons(client, db, make_clinic, make_us
     selected = [b for b in buttons if 'aria-pressed="true"' in b]
     assert len(selected) == 1 and " selected" in selected[0]
     assert all(" selected" not in b for b in buttons if 'aria-pressed="false"' in b)
+
+
+# --- Font preloads ------------------------------------------------------------------------
+
+TOKENS_CSS = Path(__file__).parents[2] / "app/static/css/tokens.css"
+
+
+def _font_faces() -> dict[str, tuple[str, str]]:
+    """URL (resolved from /static/css/tokens.css) -> (family, weight) of each @font-face."""
+    faces = {}
+    for block in re.findall(r"@font-face\s*{([^}]*)}", TOKENS_CSS.read_text("utf-8")):
+        family = re.search(r'font-family:\s*"?([^";]+)"?;', block).group(1)
+        weight = re.search(r"font-weight:\s*(\d+);", block).group(1)
+        src = re.search(r'url\("?([^")]+)"?\)', block).group(1)
+        faces[posixpath.normpath(posixpath.join("/static/css", src))] = (family, weight)
+    return faces
+
+
+async def test_font_preloads_use_the_font_face_urls(client):
+    page = (await client.get("/login")).text
+    preloads = re.findall(r'<link rel="preload"[^>]*>', page)
+    fonts = [tag for tag in preloads if 'as="font"' in tag]
+    faces = _font_faces()
+    assert len(faces) == 7
+    preloaded = set()
+    for tag in fonts:
+        href = re.search(r'href="([^"]+)"', tag).group(1)
+        assert href in faces, href  # same URL as @font-face: the preload is used
+        assert 'type="font/woff2"' in tag and " crossorigin" in tag, tag
+        preloaded.add(faces[href])
+    # First screen only: body text and the title / h1.
+    assert preloaded == {("Inter", "400"), ("Lexend", "700")}
+
+
+# --- Statistiques: failed logins ----------------------------------------------------------
+
+
+async def test_failed_logins_table_contains_long_values(client, db, make_user):
+    from app.models import AuditLog
+
+    await make_user("admin@ex.lu", "Juan Admin", is_superadmin=True)
+    ipv6 = "fd12:3456:789a:bcde:f012:3456:789a:bcde"
+    db.add(
+        AuditLog(
+            action="login_failed",
+            meta={"reason": "unknown_email", "email": "tres.longue.adresse@example.lu"},
+            ip_address=ipv6,
+        )
+    )
+    await db.commit()
+    await login(client, "admin@ex.lu")
+    page = (await client.get("/admin/stats")).text
+    start = page.index('class="table failed-logins-table"')
+    table = page[page.rindex("<div", 0, start) : page.index("</table>", start)]
+    assert table.startswith('<div class="table-wrap">')  # scrolls in its own box if needed
+    assert f'<span class="ip-clip" title="{ipv6}">{ipv6}</span>' in table
+    assert '<span class="break-anywhere">tres.longue.adresse@example.lu</span>' in table
+    assert '<td class="mono nowrap">' in table  # the date on one line

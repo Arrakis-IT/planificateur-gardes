@@ -11,13 +11,18 @@
   {# Sets data-theme before the first paint (no flash): blocking on purpose, static file
      (script-src 'self', no inline script). #}
   <script src="{{ static_url('js/theme.js') }}"></script>
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Gardes">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="{{ static_url('icons/icon.svg') }}" type="image/svg+xml">
   <link rel="icon" href="{{ static_url('icons/favicon-32.png') }}" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="{{ static_url('icons/apple-touch-icon.png') }}">
-  <link rel="preload" href="{{ static_url('fonts/inter-latin-400-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+  {# Fonts of the first screen only (body text: Inter 400; title and h1: Lexend 700). The URL
+     must be exactly the one @font-face asks for in tokens.css, which is static and has no
+     "?v=": a preload of any other URL is a second download, never used. #}
+  <link rel="preload" href="/static/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/fonts/lexend-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ static_url('css/tokens.css') }}">
   <link rel="stylesheet" href="{{ static_url('css/app.css') }}">
   <link rel="stylesheet" href="{{ static_url('css/doctor-colors.css') }}">

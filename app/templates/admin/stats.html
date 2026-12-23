@@ -14,32 +14,36 @@
 <div class="admin-grid">
 <section class="panel">
   <h2>Générations par groupe (30 jours)</h2>
+  <div class="table-wrap">
   <table class="table">
     <thead><tr><th>Groupe</th><th class="num">Générations</th></tr></thead>
     <tbody>
     {% for clinic, n in s.generations_by_clinic %}
       <tr><td><a href="/admin/clinic/{{ clinic.id }}/generations">{{ clinic.name }}</a></td><td class="num">{{ n }}</td></tr>
-    {% else %}<tr><td class="muted">Aucune génération.</td></tr>{% endfor %}
+    {% else %}<tr><td class="muted" colspan="2">Aucune génération.</td></tr>{% endfor %}
     </tbody>
   </table>
+  </div>
 </section>
 
 <section class="panel">
   <h2>10 dernières connexions échouées</h2>
-  <table class="table">
+  <div class="table-wrap">
+  <table class="table failed-logins-table">
     <thead><tr><th>Date</th><th>Utilisateur</th><th>Motif</th><th>IP</th></tr></thead>
     <tbody>
     {% for e in s.failed_logins %}
       <tr>
         <td class="mono nowrap">{{ e.created_at|local_datetime }}</td>
         <td>{% set who = users.get(e.user_id) if e.user_id else None %}
-          {% if who %}<a href="/admin/users/{{ who.id }}">{{ who.full_name }}</a>{% else %}{{ (e.meta or {}).get('email', '—') }}{% endif %}</td>
+          {% if who %}<a href="/admin/users/{{ who.id }}">{{ who.full_name }}</a>{% else %}<span class="break-anywhere">{{ (e.meta or {}).get('email', '—') }}</span>{% endif %}</td>
         <td><span class="badge warn">{{ (e.meta or {}).get('reason', '—') }}</span></td>
-        <td class="mono small">{{ e.ip_address or '—' }}</td>
+        <td class="mono">{% if e.ip_address %}<span class="ip-clip" title="{{ e.ip_address }}">{{ e.ip_address }}</span>{% else %}—{% endif %}</td>
       </tr>
-    {% else %}<tr><td class="muted">Aucune.</td></tr>{% endfor %}
+    {% else %}<tr><td class="muted" colspan="4">Aucune.</td></tr>{% endfor %}
     </tbody>
   </table>
+  </div>
 </section>
 </div>
 
@@ -51,10 +55,10 @@
     {% for e, r in s.email_errors %}
       <tr>
         <td class="mono nowrap">{{ e.created_at|local_datetime }}</td>
-        <td>{{ r.email }}</td>
-        <td class="mono small err">{{ r.message or r.error }}</td>
+        <td class="break-anywhere">{{ r.email }}</td>
+        <td class="mono small err break-anywhere">{{ r.message or r.error }}</td>
       </tr>
-    {% else %}<tr><td class="muted">Aucune erreur.</td></tr>{% endfor %}
+    {% else %}<tr><td class="muted" colspan="3">Aucune erreur.</td></tr>{% endfor %}
     </tbody>
   </table>
 </section>
