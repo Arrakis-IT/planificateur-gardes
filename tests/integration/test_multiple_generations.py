@@ -247,7 +247,7 @@ async def test_superadmin_archives_one_generation_without_way_back(client, db, t
     await login(client, "root@ex.lu")
     page = (await client.get(f"/admin/clinic/{clinic.id}/generations")).text
     assert "Planifications actives" in page
-    assert page.count("<summary>Archiver</summary>") == 2
+    assert page.count(">Archiver…</button>") == 2  # one per active generation
     assert "01/10/2026 – 31/12/2026" in page and "01/01/2027 – 30/06/2027" in page
     response = await post_form(client, f"/admin/generations/{first.id}/archive")
     assert response.status_code == 303

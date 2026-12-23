@@ -29,6 +29,9 @@ from tests.conftest import DEFAULT_PASSWORD, TEST_CSRF_COOKIE, login, post_form
 
 pytestmark = pytest.mark.db
 
+# The "Je confirme la suppression" box of a delete.
+CONFIRM = {"confirm": "yes"}
+
 
 @pytest.fixture
 async def admin_client(client, make_user):
@@ -225,16 +228,30 @@ async def test_toggle_and_delete_user(admin_client, db, make_clinic, make_user):
     await post_form(admin_client, f"/admin/users/{user.id}/toggle-active")
     await db.refresh(user)
     assert user.active is False
-    await post_form(admin_client, f"/admin/users/{user.id}/delete")
+    await post_form(admin_client, f"/admin/users/{user.id}/delete", CONFIRM)
     db.expunge_all()
     assert await db.get(User, user.id) is None
     assert await db.scalar(select(AuditLog).where(AuditLog.action == "user_deleted"))
 
 
+@pytest.mark.parametrize("data", [None, {"confirm": ""}, {"confirm": "no"}])
+async def test_delete_user_requires_the_confirmation_box(
+    admin_client, db, make_clinic, make_user, data
+):
+    user = await make_user("doc@example.lu", clinic=await make_clinic())
+    response = await post_form(admin_client, f"/admin/users/{user.id}/delete", data)
+    assert response.status_code == 303 and response.headers["location"] == "/admin/users"
+    page = await admin_client.get("/admin/users")
+    assert "Cochez « Je confirme la suppression »" in page.text
+    db.expunge_all()
+    assert await db.get(User, user.id) is not None
+    assert not await db.scalar(select(AuditLog).where(AuditLog.action == "user_deleted"))
+
+
 async def test_admin_cannot_deactivate_or_delete_self(admin_client, db):
     admin = admin_client.admin
     await post_form(admin_client, f"/admin/users/{admin.id}/toggle-active")
-    await post_form(admin_client, f"/admin/users/{admin.id}/delete")
+    await post_form(admin_client, f"/admin/users/{admin.id}/delete", CONFIRM)
     db.expunge_all()
     refreshed = await db.get(User, admin.id)
     assert refreshed is not None and refreshed.active
@@ -732,7 +749,7 @@ async def test_archive_active_generation(admin_client, db, cabinet):
 @pytest.mark.parametrize("password", [None, "", "wrong-password-123"])
 async def test_delete_generation_requires_password(admin_client, db, cabinet, password):
     _, _, _, generation = cabinet
-    data = {} if password is None else {"password": password}
+    data = dict(CONFIRM) if password is None else CONFIRM | {"password": password}
     response = await post_form(admin_client, f"/admin/generations/{generation.id}/delete", data)
     assert response.status_code == 403
     db.expunge_all()
@@ -743,7 +760,9 @@ async def test_delete_generation_requires_password(admin_client, db, cabinet, pa
 async def test_delete_generation_with_password(admin_client, db, cabinet):
     clinic, _, _, generation = cabinet
     response = await post_form(
-        admin_client, f"/admin/generations/{generation.id}/delete", {"password": DEFAULT_PASSWORD}
+        admin_client,
+        f"/admin/generations/{generation.id}/delete",
+        CONFIRM | {"password": DEFAULT_PASSWORD},
     )
     assert response.status_code == 303
     db.expunge_all()
@@ -751,6 +770,19 @@ async def test_delete_generation_with_password(admin_client, db, cabinet):
     assert await db.scalar(select(func.count(Assignment.id))) == 0
     entry = await db.scalar(select(AuditLog).where(AuditLog.action == "generation_deleted"))
     assert entry.meta["was_active"] is True and entry.clinic_id == clinic.id
+
+
+@pytest.mark.parametrize("confirm", [None, "", "no"])
+async def test_delete_generation_requires_the_confirmation_box(admin_client, db, cabinet, confirm):
+    clinic, _, _, generation = cabinet
+    data = {"password": DEFAULT_PASSWORD} | ({} if confirm is None else {"confirm": confirm})
+    response = await post_form(admin_client, f"/admin/generations/{generation.id}/delete", data)
+    target = f"/admin/clinic/{clinic.id}/generations"
+    assert response.status_code == 303 and response.headers["location"] == target
+    assert "Cochez « Je confirme la suppression »" in (await admin_client.get(target)).text
+    db.expunge_all()
+    assert await db.get(Generation, generation.id) is not None
+    assert not await db.scalar(select(AuditLog).where(AuditLog.action == "generation_deleted"))
 
 
 # --- Audit viewer -------------------------------------------------------------------------

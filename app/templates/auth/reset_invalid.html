@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Lien invalide{% endblock %}
 {% block content %}
+{% include "partials/_page_logo.html" %}
 <section class="panel narrow">
   <h1>Lien invalide ou expiré</h1>
   {% if kind == 'invitation' %}

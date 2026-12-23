@@ -83,3 +83,22 @@ def test_period_contains():
     assert date(2027, 1, 31) in period and date(2027, 2, 1) not in period
     assert "2027-01-05" not in period
     assert period.days == 31
+
+
+@pytest.mark.parametrize(
+    ("last_covered", "start", "end"),
+    [
+        (date(2027, 1, 31), date(2027, 2, 1), date(2027, 2, 28)),
+        (date(2027, 2, 14), date(2027, 2, 15), date(2027, 2, 28)),
+        (date(2026, 12, 31), date(2027, 1, 1), date(2027, 1, 31)),
+        (date(2028, 1, 31), date(2028, 2, 1), date(2028, 2, 29)),  # leap year
+    ],
+)
+def test_generation_period_after(last_covered, start, end):
+    """Day after the last covered day → end of that day's month."""
+    assert cal.generation_period_after(last_covered, date(2026, 12, 22)) == cal.Period(start, end)
+
+
+def test_generation_period_after_without_active_generation():
+    today = date(2026, 10, 14)
+    assert cal.generation_period_after(None, today) == cal.default_generation_period(today)

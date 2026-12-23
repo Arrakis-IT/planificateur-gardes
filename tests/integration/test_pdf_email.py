@@ -16,7 +16,6 @@ from tests.conftest import login, post_form
 pytestmark = pytest.mark.db
 
 TWO_MONTHS = {"period_from": "2027-04-01", "period_to": "2027-05-31"}
-FOOTER = "Made with love by Arrakis IT Services — info@arrakis.lu — www.arrakis.lu"
 
 
 @pytest.fixture
@@ -67,7 +66,8 @@ async def test_pdf_layout(client, db, mailer, team):
         assert "Cabinet du Parc" in text
         assert "Période du 01/04/2027 au 31/05/2027" in text
         assert "Généré par Nicolas Rousseau" in text
-        assert FOOTER in text
+        assert "Made with love" not in text  # no page footer
+        assert "ARRAKIS IT" in text  # header wordmark
     assert "Avril 2027" in pages[0] or "avril 2027" in pages[0]
     assert "Statistiques" in pages[1] and "Statistiques" not in pages[0]
     assert "Lundi de Pentecôte" in pages[1]

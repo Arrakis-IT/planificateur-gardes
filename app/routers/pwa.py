@@ -35,8 +35,8 @@ def _manifest() -> dict[str, Any]:
         "scope": "/",
         "display": "standalone",
         "orientation": "portrait",
-        "background_color": "#f6f5f1",
-        "theme_color": "#2d4a3e",
+        "background_color": "#0b0b0c",
+        "theme_color": "#0b0b0c",
         "icons": [
             {"src": static_url("icons/icon-192.png"), "sizes": "192x192", "type": PNG},
             {"src": static_url("icons/icon-512.png"), "sizes": "512x512", "type": PNG},

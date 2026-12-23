@@ -42,18 +42,18 @@
   <h2>Administrateur du groupe</h2>
   {% set eligible = users|selectattr("active")|list %}
   {% if eligible %}
-  <form method="post" action="/admin/clinic/{{ clinic.id }}/group-admin" class="row">
+  <form method="post" action="/admin/clinic/{{ clinic.id }}/group-admin">
     {{ csrf_input(request) }}
-    <div class="grow">
-      <label for="group-admin">Peut verrouiller et déverrouiller les mois du groupe</label>
-      <select id="group-admin" name="user_id">
+    <label for="group-admin">Peut verrouiller et déverrouiller les mois du groupe</label>
+    <div class="row">
+      <select id="group-admin" name="user_id" class="fit">
         {% if not users|selectattr("is_group_admin")|list %}<option value="" disabled selected>— Aucun —</option>{% endif %}
         {% for u in eligible %}
           <option value="{{ u.id }}" {{ 'selected' if u.is_group_admin }}>{{ u.full_name }} ({{ u.doctor_code }})</option>
         {% endfor %}
       </select>
+      <button type="submit">Désigner</button>
     </div>
-    <button type="submit">Désigner</button>
   </form>
   {% else %}
   <p class="muted">Aucun médecin actif dans ce groupe.</p>

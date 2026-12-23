@@ -136,19 +136,19 @@ async def test_role_only_for_active_users_of_the_clinic(app, db, team, make_clin
 async def test_group_admin_cannot_be_deleted_before_a_successor(app, db, team, make_user):
     clinic, admin, doctor = team
     async with _superadmin(app, make_user) as root:
-        refused = await post_form(root, f"/admin/users/{admin.id}/delete")
+        refused = await post_form(root, f"/admin/users/{admin.id}/delete", {"confirm": "yes"})
         assert refused.headers["location"] == f"/admin/clinic/{clinic.id}"
         assert "désignez-en un autre" in (await root.get(refused.headers["location"])).text
         db.expunge_all()
         assert await db.get(User, admin.id) is not None
 
         await post_form(root, f"/admin/clinic/{clinic.id}/group-admin", {"user_id": str(doctor.id)})
-        await post_form(root, f"/admin/users/{admin.id}/delete")
+        await post_form(root, f"/admin/users/{admin.id}/delete", {"confirm": "yes"})
         db.expunge_all()
         assert await db.get(User, admin.id) is None
 
         # The last user of a clinic can go, role included.
-        await post_form(root, f"/admin/users/{doctor.id}/delete")
+        await post_form(root, f"/admin/users/{doctor.id}/delete", {"confirm": "yes"})
         db.expunge_all()
         assert await db.get(User, doctor.id) is None
 

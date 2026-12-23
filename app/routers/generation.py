@@ -96,8 +96,12 @@ def _fragment_period(period_from: str | None, period_to: str | None) -> tuple[da
 async def generate_page(
     request: Request, auth: ClinicAuth, clinic_id: ClinicScope, db: DbSession
 ) -> Response:
-    """Period picker (default: today → end of the month six months ahead) and doctors."""
-    period = cal.default_generation_period(cal.today_local())
+    """Period picker and doctors. Default period: the day after the last day covered by the
+    active generations → the end of that month; with no active generation, today → the end
+    of the month six months ahead."""
+    actives = await repo.active_generations(db, clinic_id)
+    last_covered = max((g.period_to for g in actives), default=None)
+    period = cal.generation_period_after(last_covered, cal.today_local())
     return await _generate_page(request, clinic_id, db, period.start, period.end)
 
 

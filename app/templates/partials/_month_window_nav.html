@@ -1,5 +1,6 @@
-<nav class="pager">
-  <a href="{{ base }}?debut={{ prev_debut }}" aria-label="Période précédente">‹ Précédent</a>
+{% import "partials/_macros.html" as nav_macros %}
+<nav class="pager pager-buttons" aria-label="Navigation entre les périodes">
+  {{ nav_macros.pager_link(base ~ '?debut=' ~ prev_debut, 'Période précédente', '‹ Précédent', '‹ Préc.') }}
   <strong class="capitalize">{{ period_label }}</strong>
-  <a href="{{ base }}?debut={{ next_debut }}" aria-label="Période suivante">Suivant ›</a>
+  {{ nav_macros.pager_link(base ~ '?debut=' ~ next_debut, 'Période suivante', 'Suivant ›', 'Suiv. ›') }}
 </nav>

@@ -20,6 +20,8 @@ import pytest
 
 sync_api = pytest.importorskip("playwright.sync_api")
 
+from tests.e2e.browser import login  # noqa: E402
+
 BASE_URL = os.environ.get("E2E_BASE_URL")
 EMAIL = os.environ.get("E2E_EMAIL")
 PASSWORD = os.environ.get("E2E_PASSWORD")
@@ -57,12 +59,7 @@ def session_state(tmp_path_factory):
     with sync_api.sync_playwright() as p:
         browser = _launch(p, "chromium")
         page = browser.new_page()
-        page.goto(f"{BASE_URL}/login")
-        page.fill("#email", EMAIL)
-        page.fill("#password", PASSWORD)
-        with page.expect_navigation():
-            page.click("button[type=submit]")
-        assert "/login" not in page.url, "login failed (rate limited? wait a minute)"
+        login(page, BASE_URL, EMAIL, PASSWORD)  # waits for Turnstile when it is on
         page.context.storage_state(path=str(path))
         browser.close()
     return str(path)

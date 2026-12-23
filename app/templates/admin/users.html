@@ -35,43 +35,23 @@
     </form>
   </div>
 
-  <table class="table">
+  <table class="table users-table">
     <thead>
-      <tr><th>Code</th><th>Nom</th><th>E-mail</th><th>Groupe</th><th>Dernière connexion</th><th>Statut</th><th class="actions">Actions</th></tr>
+      <tr><th>Code</th><th>Nom</th><th>E-mail</th><th>Groupe</th><th>Dernière connexion</th><th>Statut</th><th class="actions"><span class="visually-hidden">Actions</span></th></tr>
     </thead>
     <tbody>
     {% for u in users %}
+      {% set status = ['Actif' if u.active else 'Inactif'] %}
+      {% if u.must_change_password %}{% set status = status + ['MDP à changer'] %}{% endif %}
+      {% if u.is_group_admin %}{% set status = status + ['Admin'] %}{% endif %}
       <tr class="{{ '' if u.active else 'inactive' }}">
         <td><span class="code dc-{{ u.color }}">{{ u.doctor_code }}</span></td>
         <td><a href="/admin/users/{{ u.id }}">{{ u.full_name }}</a></td>
-        <td>{{ u.email }}</td>
+        <td class="email">{{ u.email }}</td>
         <td>{% if u.is_superadmin %}<span class="badge">Superadmin</span>{% elif u.clinic %}<a href="/admin/clinic/{{ u.clinic.id }}">{{ u.clinic.name }}</a>{% endif %}</td>
-        <td class="mono">{{ u.last_login_at|local_datetime if u.last_login_at else '—' }}</td>
-        <td>
-          {% if u.active %}<span class="badge ok">Actif</span>{% else %}<span class="badge">Inactif</span>{% endif %}
-          {% if u.must_change_password %}<span class="badge warn">MDP à changer</span>{% endif %}
-          {% if u.is_group_admin %}<span class="badge admin-badge">Admin du groupe</span>{% endif %}
-        </td>
-        <td class="actions">
-          {% include "admin/_impersonate_button.html" %}
-          <form method="post" action="/admin/users/{{ u.id }}/reset-password" class="inline">
-            {{ csrf_input(request) }}
-            <button type="submit">Réinitialiser le MDP</button>
-          </form>
-          {% if u.id != auth.real_user.id %}
-          <form method="post" action="/admin/users/{{ u.id }}/toggle-active" class="inline">
-            {{ csrf_input(request) }}
-            <button type="submit">{{ 'Désactiver' if u.active else 'Réactiver' }}</button>
-          </form>
-          <details>
-            <summary class="danger">Supprimer</summary>
-            <form method="post" action="/admin/users/{{ u.id }}/delete" class="inline">
-              {{ csrf_input(request) }}
-              <button type="submit" class="danger">Confirmer la suppression</button>
-            </form>
-          </details>
-          {% endif %}
-        </td>
+        <td class="nowrap tabular">{{ u.last_login_at|local_datetime if u.last_login_at else '—' }}</td>
+        <td><span class="badge status-badge {{ 'warn' if u.must_change_password else ('ok' if u.active else '') }}">{{ status|join(' · ') }}</span></td>
+        <td class="actions">{% include "admin/_user_actions_menu.html" %}</td>
       </tr>
     {% else %}
       <tr><td colspan="7" class="muted">Aucun utilisateur.</td></tr>

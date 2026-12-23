@@ -5,10 +5,10 @@
 <section class="panel">
   <div class="panel-header">
     <h1>Semaine du {{ days[0].day.day }} {{ days[0].day|month_label }}</h1>
-    <nav class="pager">
-      <a href="/semaine?date={{ prev.isoformat() }}">‹ semaine précédente</a>
-      {% if not this_week %}<a href="/semaine">aujourd'hui</a>{% endif %}
-      <a href="/semaine?date={{ next.isoformat() }}">semaine suivante ›</a>
+    <nav class="pager pager-buttons" aria-label="Navigation entre les semaines">
+      {{ m.pager_link('/semaine?date=' ~ prev.isoformat(), 'Semaine précédente', '‹ semaine précédente', '‹ Préc.') }}
+      {% if not this_week %}{{ m.pager_link('/semaine', "Aujourd'hui", "aujourd'hui", "Aujourd'hui") }}{% endif %}
+      {{ m.pager_link('/semaine?date=' ~ next.isoformat(), 'Semaine suivante', 'semaine suivante ›', 'Suiv. ›') }}
     </nav>
   </div>
   <ol class="week-list">

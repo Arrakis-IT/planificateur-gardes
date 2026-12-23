@@ -21,6 +21,8 @@ import pytest
 
 sync_api = pytest.importorskip("playwright.sync_api")
 
+from tests.e2e.browser import launch, login  # noqa: E402
+
 BASE_URL = os.environ.get("E2E_BASE_URL")
 EMAIL = os.environ.get("E2E_EMAIL")
 PASSWORD = os.environ.get("E2E_PASSWORD")
@@ -48,27 +50,12 @@ STATE_JS = """() => {
 }"""
 
 
-def _launch(playwright, engine: str):
-    try:
-        if engine == "chromium":
-            return playwright.chromium.launch(channel=os.environ.get("E2E_BROWSER_CHANNEL"))
-        return playwright.webkit.launch()
-    except Exception as exc:  # browser not installed
-        pytest.skip(f"{engine} unavailable: {exc}")
+def _launch(playwright, engine: str):  # type: ignore[no-untyped-def]
+    return launch(playwright, engine)
 
 
-def _login(page, email: str, password: str) -> None:
-    page.goto(f"{BASE_URL}/login")
-    page.fill("#email", email)
-    page.fill("#password", password)
-    if page.locator(".cf-turnstile").count():  # Turnstile on: wait for the (test) token
-        page.wait_for_function(
-            "() => (document.querySelector('[name=\"cf-turnstile-response\"]') || {}).value",
-            timeout=20000,
-        )
-    with page.expect_navigation():
-        page.click("button[type=submit]")
-    assert "/login" not in page.url, "login failed (rate limited? wait a minute)"
+def _login(page, email: str, password: str) -> None:  # type: ignore[no-untyped-def]
+    login(page, BASE_URL, email, password)
 
 
 def _state(page) -> dict:

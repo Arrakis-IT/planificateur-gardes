@@ -90,8 +90,10 @@ def test_generated_stylesheet_matches_the_palette():
 def test_app_css_reads_the_doctor_variables():
     css = (ROOT / "app/static/css/app.css").read_text(encoding="utf-8")
     assert "--doctor-color" not in css
-    rule = "background: var(--doctor-bg, var(--accent)); color: var(--doctor-fg, #fff);"
-    for selector in (".code {", ".duty-code {", ".cell-doctor {"):
+    rule = (
+        "background: var(--doctor-bg, var(--accent)); color: var(--doctor-fg, var(--on-primary));"
+    )
+    for selector in ("\n.code {", "\n.duty-code {", "\n.cell-doctor {"):
         block = css[css.index(selector) :]
         assert rule in block[: block.index("}")], selector
 

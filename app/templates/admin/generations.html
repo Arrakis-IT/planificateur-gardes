@@ -25,8 +25,8 @@
   <p class="muted small">Plusieurs planifications peuvent être actives, jamais sur les mêmes jours. Une planification archivée ne peut pas être réactivée.</p>
   <h2>Historique</h2>
   {% endif %}
-  <table class="table">
-    <thead><tr><th>Groupe</th><th>Période</th><th>Générée par</th><th>Le</th><th>Statut</th>{% if clinic %}<th class="actions">Actions</th>{% endif %}</tr></thead>
+  <table class="table generations-table">
+    <thead><tr><th>Groupe</th><th>Période</th><th>Générée par</th><th>Le</th><th>Statut</th>{% if clinic %}<th class="actions"><span class="visually-hidden">Actions</span></th>{% endif %}</tr></thead>
     <tbody>
     {% for g, c, u in rows %}
       <tr class="{{ '' if g.active else 'inactive' }}">
@@ -37,25 +37,34 @@
         <td>{% if g.active %}<span class="badge ok">Active</span>{% else %}<span class="badge">Archivée {{ g.archived_at|local_datetime if g.archived_at else '' }}</span>{% endif %}</td>
         {% if clinic %}
         <td class="actions">
-          {% if g.active %}
-          <details class="inline">
-            <summary>Archiver</summary>
-            <form method="post" action="/admin/generations/{{ g.id }}/archive" class="stack">
-              {{ csrf_input(request) }}
-              <p class="small">Archiver cette génération ? Ses jours restent visibles en lecture seule ; elle ne pourra pas être réactivée.</p>
-              <button type="submit">Archiver</button>
-            </form>
-          </details>
-          {% endif %}
-          <details>
-            <summary class="danger">Supprimer</summary>
-            <form method="post" action="/admin/generations/{{ g.id }}/delete" class="stack reauth">
-              {{ csrf_input(request) }}
-              <label for="pw-{{ g.id }}">Votre mot de passe pour confirmer</label>
-              <input type="password" id="pw-{{ g.id }}" name="password" autocomplete="current-password" required>
-              <button type="submit" class="danger">Supprimer définitivement</button>
-            </form>
-          </details>
+          {# Same "Actions ▾" menu as the users table (see admin/_user_actions_menu.html). #}
+          <div class="menu" data-menu>
+            <button type="button" class="menu-button" id="gen-actions-{{ g.id }}" tabindex="0"
+                    aria-haspopup="menu" aria-expanded="false" aria-controls="gen-menu-{{ g.id }}">
+              Actions <span aria-hidden="true">▾</span><span class="visually-hidden"> pour la génération du {{ g.period_from|short_date }} au {{ g.period_to|short_date }}</span>
+            </button>
+            <div class="menu-list" id="gen-menu-{{ g.id }}" role="menu" aria-labelledby="gen-actions-{{ g.id }}">
+              {% if g.active %}
+              <button type="button" class="menu-item" role="menuitem" data-menu-confirm
+                      aria-expanded="false" aria-controls="archive-{{ g.id }}">Archiver…</button>
+              <form method="post" action="/admin/generations/{{ g.id }}/archive" class="menu-confirm" id="archive-{{ g.id }}" role="none">
+                {{ csrf_input(request) }}
+                <p class="small">Archiver cette génération ? Ses jours restent visibles en lecture seule ; elle ne pourra pas être réactivée.</p>
+                <button type="submit" tabindex="0">Confirmer l'archivage</button>
+              </form>
+              <hr class="menu-separator" role="separator">
+              {% endif %}
+              <button type="button" class="menu-item danger" role="menuitem" data-menu-confirm
+                      aria-expanded="false" aria-controls="delete-gen-{{ g.id }}">Supprimer…</button>
+              <form method="post" action="/admin/generations/{{ g.id }}/delete" class="menu-confirm" id="delete-gen-{{ g.id }}" role="none">
+                {{ csrf_input(request) }}
+                <label for="pw-{{ g.id }}">Votre mot de passe pour confirmer</label>
+                <input type="password" id="pw-{{ g.id }}" name="password" autocomplete="current-password" required>
+                {% with confirm_id = 'confirm-delete-gen-' ~ g.id %}{% include "admin/_delete_confirm_check.html" %}{% endwith %}
+                <button type="submit" class="danger" tabindex="0">Supprimer définitivement</button>
+              </form>
+            </div>
+          </div>
         </td>
         {% endif %}
       </tr>

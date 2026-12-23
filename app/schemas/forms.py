@@ -173,3 +173,20 @@ class ReauthForm(_Form):
     """Destructive admin actions ask the superadmin's password again."""
 
     password: Password = ""
+
+
+# The "Je confirme la suppression" box of a delete: without JS it is the step between the
+# "Supprimer…" item and the delete button, and the server refuses a delete without it.
+DeleteConfirm = Annotated[str, StringConstraints(max_length=8)]
+
+
+class DeleteConfirmForm(_Form):
+    """POST of a delete from an "Actions" menu (users)."""
+
+    confirm: DeleteConfirm = ""
+
+
+class GenerationDeleteForm(ReauthForm):
+    """POST /admin/generations/{id}/delete: password again and the confirmation box."""
+
+    confirm: DeleteConfirm = ""

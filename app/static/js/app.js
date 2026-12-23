@@ -227,6 +227,145 @@
     if (checked) checked.focus();
   });
 
+  // --- Action menus ("Actions ▾" of the users table, admin/_user_actions_menu.html) ---------
+  // Menu button pattern: Enter / Space (click) or ↓ open the menu on its first item, ↑ on
+  // the last; ↑ ↓ Home End move; Escape closes it and gives the focus back to the button;
+  // Tab closes it and moves on from the button. Items are out of the Tab order.
+  function menuItems(list) {
+    return Array.prototype.filter.call(list.querySelectorAll('[role="menuitem"]'), function (item) {
+      return item.getClientRects().length > 0; // shown (the delete confirmation once revealed)
+    });
+  }
+  function closeMenu(menu, focusButton) {
+    var button = menu.querySelector(".menu-button");
+    var list = menu.querySelector(".menu-list");
+    list.classList.remove("open", "upward");
+    button.setAttribute("aria-expanded", "false");
+    menu.querySelectorAll("[data-menu-confirm]").forEach(function (toggle) {
+      toggle.setAttribute("aria-expanded", "false");
+    });
+    menu.querySelectorAll(".menu-confirm").forEach(function (form) {
+      form.classList.remove("open");
+    });
+    if (focusButton) button.focus();
+  }
+  function closeAllMenus(except) {
+    document.querySelectorAll("[data-menu]").forEach(function (menu) {
+      if (menu !== except && menu.querySelector(".menu-list.open")) closeMenu(menu, false);
+    });
+  }
+  function openMenu(menu, which) {
+    var button = menu.querySelector(".menu-button");
+    var list = menu.querySelector(".menu-list");
+    closeAllMenus(menu);
+    list.classList.add("open");
+    button.setAttribute("aria-expanded", "true");
+    // Not enough room below (last rows): open upwards.
+    var box = list.getBoundingClientRect();
+    if (box.bottom > window.innerHeight && button.getBoundingClientRect().top > box.height) {
+      list.classList.add("upward");
+    }
+    var items = menuItems(list);
+    if (items.length) items[which === "last" ? items.length - 1 : 0].focus();
+  }
+  function initMenus(root) {
+    root.querySelectorAll('[data-menu] [role="menuitem"]').forEach(function (item) {
+      item.tabIndex = -1;
+    });
+    // With JS, "Supprimer…" then the confirmation button is the extra step: the box that
+    // stands for it without JS is checked and hidden (app.css .js .confirm-check).
+    root.querySelectorAll("[data-menu] [data-confirm-check] input").forEach(function (box) {
+      box.checked = true;
+    });
+  }
+  function firstControl(form) {
+    var controls = form.querySelectorAll("input:not([type=hidden]), button, select, textarea");
+    for (var i = 0; i < controls.length; i++) {
+      if (controls[i].getClientRects().length > 0) return controls[i];
+    }
+    return null;
+  }
+  initMenus(document);
+  document.body.addEventListener("htmx:afterSettle", function (event) {
+    if (event.target instanceof Element) initMenus(event.target);
+  });
+  document.addEventListener("click", function (event) {
+    var target = event.target instanceof Element ? event.target : null;
+    var button = target && target.closest(".menu-button");
+    if (button) {
+      var menu = button.closest("[data-menu]");
+      if (button.getAttribute("aria-expanded") === "true") closeMenu(menu, true);
+      else openMenu(menu, "first");
+      return;
+    }
+    var toggle = target && target.closest("[data-menu-confirm]");
+    if (toggle) {
+      var confirm = document.getElementById(toggle.getAttribute("aria-controls"));
+      if (confirm) {
+        var owner = toggle.closest("[data-menu]");
+        owner.querySelectorAll(".menu-confirm.open").forEach(function (other) {
+          if (other !== confirm) other.classList.remove("open");
+        });
+        confirm.classList.add("open");
+        toggle.setAttribute("aria-expanded", "true");
+        var control = firstControl(confirm);
+        if (control) control.focus();
+      }
+      return;
+    }
+    closeAllMenus(target ? target.closest("[data-menu]") : null);
+  });
+  document.addEventListener("keydown", function (event) {
+    var target = event.target instanceof Element ? event.target : null;
+    var menu = target && target.closest("[data-menu]");
+    if (!menu || event.altKey || event.ctrlKey || event.metaKey) return;
+    var list = menu.querySelector(".menu-list");
+    var isOpen = list.classList.contains("open");
+    if (target.classList.contains("menu-button")) {
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        openMenu(menu, event.key === "ArrowUp" ? "last" : "first");
+      } else if (event.key === "Escape" && isOpen) {
+        event.preventDefault();
+        closeMenu(menu, true);
+      }
+      return;
+    }
+    if (!isOpen) return;
+    // Inside a confirmation form (password, box, button): Tab moves as usual and closes the
+    // menu once the focus leaves it; Escape closes it.
+    if (target.getAttribute("role") !== "menuitem") {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeMenu(menu, true);
+      } else if (event.key === "Tab") {
+        window.setTimeout(function () {
+          if (!menu.contains(document.activeElement)) closeMenu(menu, false);
+        }, 0);
+      }
+      return;
+    }
+    var items = menuItems(list);
+    var index = items.indexOf(target);
+    var next = null;
+    if (event.key === "ArrowDown") next = items[(index + 1) % items.length];
+    else if (event.key === "ArrowUp") next = items[(index - 1 + items.length) % items.length];
+    else if (event.key === "Home") next = items[0];
+    else if (event.key === "End") next = items[items.length - 1];
+    else if (event.key === "Escape") {
+      event.preventDefault();
+      closeMenu(menu, true);
+      return;
+    } else if (event.key === "Tab") {
+      closeMenu(menu, true); // the default action then moves on from the button
+      return;
+    }
+    if (next) {
+      event.preventDefault();
+      next.focus();
+    }
+  });
+
   // --- Copy buttons (e.g. the iCal subscription link) --------------------------------------
   document.addEventListener("click", function (event) {
     var button = event.target instanceof Element && event.target.closest("[data-copy-target]");

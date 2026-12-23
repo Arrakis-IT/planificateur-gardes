@@ -1,11 +1,15 @@
 {% extends "base.html" %}
 {% block title %}Paramètres{% endblock %}
 {% block content %}
-<section class="panel narrow">
+{# Desktop: the account on the left, the group settings (group admin) on the right. #}
+{% set group_settings = not forced and (appearance or lock_rows is not none) %}
+<section class="panel settings">
   <h1>Paramètres</h1>
   {% if forced %}
     <div class="alert alert-warn" role="alert">Vous devez choisir un nouveau mot de passe avant de continuer.</div>
   {% endif %}
+  <div class="settings-grid{{ ' two-columns' if group_settings }}">
+  <div class="settings-column" id="compte">
   {% if not forced and not auth.impersonating %}
   <h2>Profil</h2>
   <form method="post" action="/parametres/profil" class="stack">
@@ -80,11 +84,17 @@
     </div>
     <button type="submit" class="primary">Enregistrer</button>
   </form>
-  {% if appearance and not forced %}
+  </div>
+  {% if group_settings %}
+  <div class="settings-column" id="groupe">
+  {% if appearance %}
     {% include "partials/_group_appearance.html" %}
   {% endif %}
-  {% if lock_rows is not none and not forced %}
+  {% if lock_rows is not none %}
     {% include "partials/_month_locks.html" %}
   {% endif %}
+  </div>
+  {% endif %}
+  </div>
 </section>
 {% endblock %}

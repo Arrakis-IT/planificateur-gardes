@@ -6,7 +6,52 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Light and dark themes (`data-theme` on `<html>`): the system preference by default, a
+  switch in the header next to the logout (remembered in the browser), applied before the
+  first paint by the static `/static/js/theme.js` (CSP unchanged, no inline script). The
+  browser bar follows the theme (two `theme-color` metas, updated on a switch) and native
+  controls follow it too (`color-scheme`). Doctor colors use their dark variant there.
+- Admin › Utilisateurs: one "Actions ▾" menu per row (Se connecter en tant que, Réinitialiser
+  le MDP, Désactiver / Activer, Supprimer with its confirmation), usable with the keyboard
+  (also in Safari), same CSRF-protected POST forms as before.
+- Admin › Générations du groupe: the same "Actions ▾" menu per generation (Archiver…, then
+  Supprimer… last, in red, after a separator, with its password confirmation).
+- Deleting a user or a generation needs the "Je confirme la suppression" box: without JS it
+  is the extra step before the delete button, and the server refuses a delete without it
+  (error message, nothing deleted). With JS, "Supprimer…" then the confirmation button.
+
 ### Changed
+- Look: the Arrakis IT Services design system (tokens in `/static/css/tokens.css`, Inter for
+  text and Lexend for headings, self-hosted; Arrakis logo; brand gradient header in the light
+  theme). Fraunces and JetBrains Mono removed (system monospace font for audit details).
+  Every text / background pair at 4.5:1 and control borders and markers at 3:1 in both themes.
+- Light header: pastel gradient (`#d5f0ec` → `#dbe6fd` → `#e2e0fa`) with dark text, the
+  dark-letter logo, a theme button with a dark border and a visible focus ring, active
+  link underlined in `--primary` (text 4.5:1, borders and underline 3:1, tested). The dark
+  header is unchanged.
+- Calendar navigation (Mois, Semaine, Congés, Desiderata, Sur place): buttons of the same
+  height, aligned; short texts on phones ("‹ Préc.", "Ce mois" / "Aujourd'hui",
+  "Suiv. ›") with the full text in `aria-label`.
+- Congés, desiderata and sur place calendars: a selected day is filled with `--primary`,
+  white text, a thick dark border and a corner tab (not only color), `aria-pressed` on
+  every day; weekends and public holidays on a soft neutral background; hover and focus
+  distinct from the selection.
+- Selects: own arrow (CSS SVG, muted text color of the theme), never narrower than their
+  longest option on desktop; full width allowed on phones.
+- Legal pages on phones: label / value pairs one below the other, long URLs and e-mail
+  addresses wrap (no horizontal scroll at 375 px).
+- PWA: icons on `#0b0b0c`, manifest `theme_color` and `background_color` `#0b0b0c`.
+- Générer: the period proposed by default starts the day after the last day covered by the
+  active generations and ends with that month (unchanged with no active generation: today
+  to the end of the month six months ahead).
+- Paramètres: two columns on desktop (account / group settings).
+- Admin: status of a user on one line ("Actif · Admin"); user sheet and clinic sheet fields
+  sized to their content; audit log columns sized to fit 1280 px (IP and browser cut with
+  the full value in a tooltip).
+- PDF: Lexend for titles and the "ARRAKIS IT" wordmark (no letter spacing), Inter elsewhere,
+  design system colors; small Arrakis logo (11 mm) next to the clinic name; the page footer
+  ("Made with love…") is removed.
 - Doctor colors: one palette of 48 colors (24 vivid, 24 soft) for every clinic, each with a
   light-mode and a dark-mode variant (WCAG AA with their text color). `user.color` now stores
   the color key (e.g. `vif-025`), checked by the database.

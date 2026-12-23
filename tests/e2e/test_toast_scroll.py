@@ -19,6 +19,8 @@ import pytest
 
 sync_api = pytest.importorskip("playwright.sync_api")
 
+from tests.e2e.browser import login  # noqa: E402
+
 BASE_URL = os.environ.get("E2E_BASE_URL")
 EMAIL = os.environ.get("E2E_EMAIL")
 PASSWORD = os.environ.get("E2E_PASSWORD")
@@ -32,11 +34,7 @@ def test_lock_toast_keeps_scroll_position():
     with sync_api.sync_playwright() as p:
         browser = p.chromium.launch(channel=os.environ.get("E2E_BROWSER_CHANNEL", "chrome"))
         page = browser.new_page(viewport={"width": 1280, "height": 600})
-        page.goto(f"{BASE_URL}/login")
-        page.fill("#email", EMAIL)
-        page.fill("#password", PASSWORD)
-        page.click("button[type=submit]")
-        page.wait_for_load_state("networkidle")
+        login(page, BASE_URL, EMAIL, PASSWORD)
 
         page.goto(f"{BASE_URL}/parametres")
         page.wait_for_load_state("load")

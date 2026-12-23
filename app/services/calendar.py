@@ -75,6 +75,16 @@ def default_generation_period(today: date) -> Period:
     return Period(today, add_months(today.replace(day=1), 7) - timedelta(days=1))
 
 
+def generation_period_after(last_covered: date | None, today: date) -> Period:
+    """Proposed period of the next generation: the day after the last day covered by the
+    active generations → the last day of that day's month (e.g. 31/01/2027 → 01/02/2027 –
+    28/02/2027). No active generation: default_generation_period(today)."""
+    if last_covered is None:
+        return default_generation_period(today)
+    start = last_covered + timedelta(days=1)
+    return Period(start, add_months(start.replace(day=1), 1) - timedelta(days=1))
+
+
 def month_key(first_of_month: date) -> str:
     """Inverse of parse_month, e.g. "2027-05"."""
     return f"{first_of_month.year:04d}-{first_of_month.month:02d}"
