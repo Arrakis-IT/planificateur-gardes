@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-23
+
 ### Added
 - Light and dark themes (`data-theme` on `<html>`): the system preference by default, a
   switch in the header next to the logout (remembered in the browser), applied before the
@@ -62,6 +64,14 @@ All notable changes to this project are documented here. The format follows
   one once all are taken).
 - Content-Security-Policy: `style-src-attr 'unsafe-inline'` removed; colors are classes from
   the static `/static/css/doctor-colors.css`. The presence stream no longer sends colors.
+
+- Dependencies (image): fastapi 0.168.4 (was 0.143.0), uvicorn 0.58.0, alembic 1.20.1,
+  pydantic 2.14.4, pydantic-settings 2.16.4, python-multipart 0.0.37, httpx 0.29.0,
+  email-validator 2.4.0, python-dateutil 4.0.0, sse-starlette 4.0.1, sentry-sdk 2.78.0
+  (kept on 2.x). GitHub Actions, pre-commit hooks and development tools updated.
+- Forms: with FastAPI >= 0.149 an empty field is "missing"; required text fields (login,
+  password reset, new password, password change) still show their own message instead of
+  the generic error page. An empty login or reset request no longer looks up an account.
 
 ### Removed
 - The four palettes per clinic (Par défaut, Nuances de gris, Bleus, Rose et violet), their
