@@ -6,7 +6,7 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-## [0.14.1] - Unreleased
+## [0.14.1] - 2026-12-23
 
 ### Fixed
 - Admin › Statistiques, two columns on desktop: the "10 dernières connexions échouées" card
