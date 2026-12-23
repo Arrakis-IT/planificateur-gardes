@@ -24,8 +24,9 @@ from tests.conftest import TEST_CSRF_COOKIE, login, with_csrf
 
 TEMPLATES = Path(__file__).resolve().parents[2] / "app" / "templates"
 
+# The per-response nonce of script-src is replaced by "NONCE" before comparing.
 PROD_CSP = (
-    "default-src 'self'; script-src 'self'; style-src 'self'; "
+    "default-src 'self'; script-src 'self' 'nonce-NONCE'; style-src 'self'; "
     "img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; "
     "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; manifest-src 'self'; "
     "worker-src 'self'; upgrade-insecure-requests"
@@ -73,7 +74,52 @@ async def prod_client(monkeypatch):
 async def test_security_header_exact_value(prod_client, header, expected):
     response = await prod_client.get("/login")
     assert response.headers["content-type"].startswith("text/html")
-    assert response.headers[header] == expected
+    assert NONCE_SOURCE.sub("'nonce-NONCE'", response.headers[header]) == expected
+
+
+# --- CSP nonce (Cloudflare Bot Fight Mode injects an inline script carrying it) ------------
+
+NONCE_SOURCE = re.compile(r"'nonce-([A-Za-z0-9_-]+)'")
+
+
+def _nonce(policy: str) -> str:
+    nonces = [s for s in _directive(policy, "script-src") if s.startswith("'nonce-")]
+    assert len(nonces) == 1, policy
+    match = NONCE_SOURCE.fullmatch(nonces[0])
+    assert match, nonces[0]
+    return match.group(1)
+
+
+async def test_csp_nonce_is_new_for_every_response(prod_client):
+    nonces = set()
+    for url in ("/login", "/login", "/mentions-legales", "/healthz", "/static/js/app.js"):
+        response = await prod_client.get(url)
+        nonce = _nonce(response.headers["content-security-policy"])
+        assert len(nonce) >= 22  # 128 random bits, base64url
+        nonces.add(nonce)
+    assert len(nonces) == 5
+
+
+@pytest.mark.parametrize("turnstile", [False, True])
+async def test_csp_nonce_keeps_self_and_never_unsafe_inline(monkeypatch, turnstile):
+    settings = _production_settings().model_copy(update={"turnstile_enabled": turnstile})
+    async with await _client_for(monkeypatch, settings) as client:
+        policy = (await client.get("/login")).headers["content-security-policy"]
+    sources = _directive(policy, "script-src")
+    expected = ["'self'", f"'nonce-{_nonce(policy)}'"]
+    if turnstile:
+        expected.append("https://challenges.cloudflare.com")
+    assert sources == expected
+    assert "unsafe-inline" not in policy and "unsafe-eval" not in policy
+    assert not csp_allows_inline_script(policy)
+
+
+async def test_csp_nonce_is_in_the_header_only_and_pages_are_not_stored(prod_client):
+    response = await prod_client.get("/login")
+    nonce = _nonce(response.headers["content-security-policy"])
+    assert response.headers["cache-control"] == "no-store"  # never served again
+    assert nonce not in response.text  # not in a <meta> nor in our <script> tags
+    assert '<meta http-equiv="Content-Security-Policy"' not in response.text
 
 
 async def test_html_is_not_cached(prod_client):
@@ -152,7 +198,8 @@ async def test_injected_inline_script_is_blocked_by_csp(monkeypatch, tmp_path):
     assert "<script>window.__pwned = true</script>" in response.text  # it is in the page…
     policy = response.headers["content-security-policy"]
     assert not csp_allows_inline_script(policy)  # …but the browser will not execute it
-    assert _directive(policy, "script-src") == ["'self'"]
+    assert _directive(policy, "script-src") == ["'self'", f"'nonce-{_nonce(policy)}'"]
+    assert "<script nonce=" not in response.text  # the injected script has no nonce
     assert _directive(policy, "style-src") == ["'self'"]  # no <style> blocks either
 
 

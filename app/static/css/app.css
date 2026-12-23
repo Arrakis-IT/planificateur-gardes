@@ -668,6 +668,18 @@ pre.json {
 .kpi-label { font-weight: 600; }
 .kpi-sub { color: var(--text-muted); font-size: 13px; }
 .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 0 24px; }
+/* Grid items may shrink below their content (a grid item's min-width is "auto" by default):
+   long content (an IPv6 address, an e-mail) then stays in its column instead of pushing the
+   card out of the page. Wide tables scroll in their own box (.table-wrap). */
+.admin-grid > *, .settings-grid > *, .duty-cards > *, .results-months-grid > *,
+.multi-month > *, .kpis > *, .date-range > * { min-width: 0; }
+.table-wrap { max-width: 100%; overflow-x: auto; }
+/* An IP address in a narrow cell: one line, cut after 16 characters (an IPv4 address always
+   fits) with an ellipsis; the full address is in the title. */
+.ip-clip { display: block; max-width: 16ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Date and IP in a smaller monospace (as in the audit log) so the four columns fit a card. */
+.table.failed-logins-table td.mono { font-size: 12px; }
+.break-anywhere { overflow-wrap: anywhere; }
 .facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0 0 16px; }
 .facts dt { color: var(--text-muted); }
 .facts dd { margin: 0; }

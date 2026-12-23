@@ -6,6 +6,25 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.14.1] - Unreleased
+
+### Fixed
+- Admin › Statistiques, two columns on desktop: the "10 dernières connexions échouées" card
+  no longer sticks out on the right with long IPv6 addresses or e-mail addresses. Items of
+  the two-column grids (admin, Paramètres, Résultats, dashboard, calendars) may shrink below
+  their content; the date stays on one line, the IP address is cut after 16 characters with
+  the full address in its tooltip, long e-mail addresses wrap, and a table that still does
+  not fit scrolls inside its own box (also the audit log below 1280 px).
+- Content-Security-Policy: a random nonce per response in `script-src` (`'self'`, the nonce
+  and, with Turnstile, `https://challenges.cloudflare.com`; never `'unsafe-inline'`), so the
+  inline script that Cloudflare Bot Fight Mode injects before `</body>` (it carries the nonce
+  of the CSP header) is no longer blocked. HTML responses are always `no-store`: a page is
+  never served again with the nonce of another response.
+- Font preloads: only the fonts of the first screen (Inter 400, Lexend 700), at the exact
+  URL of their `@font-face` (`type="font/woff2"`, `crossorigin`). The former preload used a
+  `?v=` URL that `@font-face` never requests: a second download the browser reported as
+  unused.
+
 ## [0.14.0] - 2026-12-23
 
 ### Added
