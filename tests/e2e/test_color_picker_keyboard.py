@@ -86,6 +86,15 @@ def _open_picker(page, index: int):
     return summary
 
 
+def _save_color(page, value: str) -> None:
+    """Select a color of the open picker as a click would, and wait for it to be saved."""
+    radio = page.locator(f'details.color-details[open] input[value="{value}"]')
+    with page.expect_response(lambda r: r.url.endswith("/apparence/couleur")):
+        radio.evaluate(
+            "el => { el.checked = true; el.dispatchEvent(new Event('change', {bubbles: true})); }"
+        )
+
+
 @pytest.mark.parametrize("engine", ["chromium", "webkit"])
 def test_settings_picker_keyboard(engine):
     with sync_api.sync_playwright() as p:
@@ -100,8 +109,18 @@ def test_settings_picker_keyboard(engine):
         page.goto(f"{BASE_URL}/parametres#apparence")
         _open_picker(page, 1)
         picker = page.locator("details.color-details[open] .color-picker")
-        _assert_group(page, picker)
         original = picker.locator("input:checked").get_attribute("value")
+        # Start from the first color of its row: the last line of a row can be shorter, and
+        # from a column it does not reach, ArrowDown rightly picks the nearest color instead.
+        initial = picker.locator("input:checked").evaluate(
+            "el => el.closest('.color-row').querySelector('input[type=radio]').value"
+        )
+        if initial != original:
+            _save_color(page, initial)
+            page.reload()
+            _open_picker(page, 1)
+        _assert_group(page, picker)
+        assert picker.locator("input:checked").get_attribute("value") == initial
 
         # The grid is a single Tab stop on the selected color, the next Tab leaves the grid.
         if engine == "chromium":
@@ -110,19 +129,19 @@ def test_settings_picker_keyboard(engine):
             page.locator("details.color-details summary").nth(2).focus()
             page.keyboard.press("Shift+Tab")
         start = _state(page)
-        assert start["name"] == "color" and start["value"] == original and start["checked"]
+        assert start["name"] == "color" and start["value"] == initial and start["checked"]
         assert start["outline"] not in (None, "none")  # visible focus ring
         page.keyboard.press("Tab")
         assert _state(page)["name"] != "color"
         page.keyboard.press("Shift+Tab")
-        assert _state(page)["value"] == original
+        assert _state(page)["value"] == initial
 
         # Left / Right: neighbours within the row, selected as they get the focus.
         page.keyboard.press("ArrowRight")
         right = _state(page)
-        assert right["checked"] and right["value"] != original and right["row"] == start["row"]
+        assert right["checked"] and right["value"] != initial and right["row"] == start["row"]
         page.keyboard.press("ArrowLeft")
-        assert _state(page)["value"] == original
+        assert _state(page)["value"] == initial
 
         # Down / Up: the adjacent line, same column.
         page.keyboard.press("ArrowDown")
@@ -130,7 +149,7 @@ def test_settings_picker_keyboard(engine):
         assert down["checked"] and down["y"] > start["y"] and abs(down["x"] - start["x"]) < 4
         page.keyboard.press("ArrowUp")
         back = _state(page)
-        assert back["value"] == original and abs(back["y"] - start["y"]) < 1
+        assert back["value"] == initial and abs(back["y"] - start["y"]) < 1
 
         # Delayed save (400 ms after the last move), then the table is swapped and the focus
         # comes back to the selected color.
@@ -141,19 +160,14 @@ def test_settings_picker_keyboard(engine):
         page.wait_for_timeout(300)  # settle
         after = _state(page)
         assert after["name"] == "color" and after["checked"] and after["outline"] != "none"
-        assert after["value"] not in (original, right["value"])  # two steps right
+        assert after["value"] not in (initial, right["value"])  # two steps right
         page.reload()
         _open_picker(page, 1)
         checked = page.locator("details.color-details[open] input:checked")
         assert checked.get_attribute("value") == after["value"]
 
-        # Put the original color back.
-        restore = page.locator(f'details.color-details[open] input[value="{original}"]')
-        with page.expect_response(lambda r: r.url.endswith("/apparence/couleur")):
-            restore.evaluate(
-                "el => { el.checked = true;"
-                " el.dispatchEvent(new Event('change', {bubbles: true})); }"
-            )
+        # Put the doctor's real color back.
+        _save_color(page, original)
         assert violations == []
         browser.close()
 
