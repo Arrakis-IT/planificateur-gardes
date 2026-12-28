@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Security
+- Starlette 1.11.2 (was 1.7.0, via FastAPI; now a direct dependency `^1.11.2`):
+  CVE-2026-155725, unauthenticated denial of service. The charset of a multipart
+  Content-Type is chosen by the client and was used to decode the fields (a costly codec
+  such as "punycode"), and `verify_csrf` parses the form before checking the token.
+  Multipart fields are now always read as UTF-8. The same release fixes three other
+  advisories. Dependency update only: no code, migration or configuration change.
+
 ## [0.14.1] - 2026-12-23
 
 ### Fixed
