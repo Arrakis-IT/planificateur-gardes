@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.14.2] - 2026-12-28
+
 ### Security
 - Starlette 1.11.2 (was 1.7.0, via FastAPI; now a direct dependency `^1.11.2`):
   CVE-2026-155725, unauthenticated denial of service. The charset of a multipart
