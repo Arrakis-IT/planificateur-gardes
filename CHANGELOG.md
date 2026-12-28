@@ -13,6 +13,9 @@ All notable changes to this project are documented here. The format follows
   such as "punycode"), and `verify_csrf` parses the form before checking the token.
   Multipart fields are now always read as UTF-8. The same release fixes three other
   advisories. Dependency update only: no code, migration or configuration change.
+- python-dotenv 1.2.5 (was 1.2.4, via pydantic-settings and uvicorn): CVE-2026-142609,
+  command injection in `dotenv list --format=shell|export`. Not reachable: the app never
+  runs the `dotenv` command. Lock file only.
 
 ## [0.14.1] - 2026-12-23
 
