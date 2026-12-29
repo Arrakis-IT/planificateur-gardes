@@ -160,6 +160,7 @@ async def test_group_admin_locks_and_unlocks_with_audit(client, db, team):
     clinic, admin, _ = team
     page = await client.get("/parametres")
     assert "Verrouillage des mois" in page.text and 'value="2026-10"' in page.text
+    assert "(affectations, congés, desiderata, jours sur place)" in page.text
 
     response = await _lock(client, "2027-04")
     assert response.status_code == 303

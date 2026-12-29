@@ -17,6 +17,8 @@ All notable changes to this project are documented here. The format follows
 ### Fixed
 - Paramètres › Mon calendrier: up-to-date iPhone / iPad steps to subscribe to the calendar
   (from the Calendar app).
+- Paramètres › Verrouillage des mois: the description now lists desiderata among what a
+  locked month protects (they were already locked, the text left them out).
 
 ## [0.14.2] - 2026-12-28
 
