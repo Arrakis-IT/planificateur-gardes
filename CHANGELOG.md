@@ -14,6 +14,10 @@ All notable changes to this project are documented here. The format follows
   (group pages only: not for a superadmin without a group, nor during a forced password
   change) and in the mobile "Plus" panel.
 
+### Fixed
+- Paramètres › Mon calendrier: up-to-date iPhone / iPad steps to subscribe to the calendar
+  (from the Calendar app).
+
 ## [0.14.2] - 2026-12-28
 
 ### Security

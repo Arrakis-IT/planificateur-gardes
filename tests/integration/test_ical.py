@@ -75,6 +75,13 @@ async def test_token_is_created_on_demand_and_audited(client, db, team):
     page = (await client.get("/parametres")).text
     assert f'value="http://testserver/ical/{token}" readonly' in page
     assert 'data-copy-target="ical-url"' in page and "Régénérer le lien" in page
+    # iPhone / iPad: the subscription is added from the Calendar app (old steps removed).
+    assert (
+        "<strong>iPhone / iPad :</strong> dans l'app Calendrier, touchez Calendriers → "
+        "Ajouter un calendrier (ou Nouveau calendrier) → Ajouter un calendrier avec abonnement, "
+        "puis collez le lien." in page
+    )
+    assert "Réglages → Calendrier → Comptes" not in page
     entry = await db.scalar(select(AuditLog).where(AuditLog.action.like("ical_token%")))
     assert entry.action == "ical_token_generated" and entry.user_id == nr.id
 
