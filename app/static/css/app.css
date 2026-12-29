@@ -161,6 +161,8 @@ button.theme-toggle:hover { background: rgba(255, 255, 255, 0.55); color: var(--
 .legal .updated { color: var(--text-muted); font-size: 12px; }
 /* Long URLs and email addresses break instead of widening the page on a phone. */
 .legal p, .legal li, .legal dd, .legal a { overflow-wrap: anywhere; }
+/* Guide d'utilisation: the table of contents is a plain list of links. */
+.help-toc ul { list-style: none; padding-left: 0; }
 
 .panel {
   background: var(--surface);

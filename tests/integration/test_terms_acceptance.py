@@ -32,6 +32,7 @@ async def test_login_leads_to_the_blocking_acceptance_page(client, db, legacy_us
     # No live features (SSE / heartbeat would only bounce back here) and no clinic navigation.
     assert "data-live" not in page.text and 'href="/conges"' not in page.text
     assert 'href="/parametres"' not in page.text and 'action="/logout"' in page.text
+    assert 'href="/aide"' not in page.text
     assert (await client.get("/cgu")).status_code == 200  # the terms stay readable
 
 

@@ -34,6 +34,7 @@ from app.routers import (
     editing,
     generation,
     health,
+    help,
     holidays,
     ical,
     legal,
@@ -182,6 +183,7 @@ def create_app() -> FastAPI:
     app.include_router(health.router)
     app.include_router(pwa.router)
     app.include_router(legal.router)
+    app.include_router(help.router)
     app.include_router(ical.router)
     app.include_router(auth.router)
     app.include_router(account.router)

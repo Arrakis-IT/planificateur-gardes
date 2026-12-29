@@ -78,6 +78,9 @@
           <a href="/resultats" class="{{ 'active' if path == '/resultats' }}">Résultats</a>
         {% endif %}
         {% if not terms_pending %}<a href="/parametres" class="{{ 'active' if path.startswith('/parametres') }}">Paramètres</a>{% endif %}
+        {# Group context only: not for a superadmin without a group (who can still open
+           /aide), nor during a forced password change. #}
+        {% if clinic_ctx %}<a href="/aide" class="{{ 'active' if path.startswith('/aide') }}">Aide</a>{% endif %}
         <form method="post" action="/logout" class="inline">
           {{ csrf_input(request) }}
           <button type="submit" class="link">Déconnexion</button>
