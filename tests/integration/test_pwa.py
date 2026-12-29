@@ -104,7 +104,13 @@ async def test_tabbar_for_clinic_users_only(client, db, make_clinic, make_user):
     for label in ("Aujourd'hui", "Semaine", "Mois", "Plus"):
         assert f"<span>{label}</span>" in page
     sheet = page[page.index('class="sheet"') :]
-    for href in ('href="/conges"', 'href="/sur-place"', 'href="/generer"', 'action="/logout"'):
+    for href in (
+        'href="/conges"',
+        'href="/sur-place"',
+        'href="/generer"',
+        'href="/aide"',
+        'action="/logout"',
+    ):
         assert href in sheet
     assert (
         'class="tab active" aria-current=page' in page

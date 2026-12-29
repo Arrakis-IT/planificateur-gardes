@@ -6,6 +6,20 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Guide d'utilisation (`/aide`), in French, for every logged-in user (also a superadmin
+  without a group): table of contents, one anchor per section (`#conges-desiderata`,
+  `#modifier-une-garde`…) to link from e-mails, and links to the screens it names (plain
+  text for a superadmin without a group). "Aide" after "Paramètres" in the desktop menu
+  (group pages only: not for a superadmin without a group, nor during a forced password
+  change) and in the mobile "Plus" panel.
+
+### Fixed
+- Paramètres › Mon calendrier: up-to-date iPhone / iPad steps to subscribe to the calendar
+  (from the Calendar app).
+- Paramètres › Verrouillage des mois: the description now lists desiderata among what a
+  locked month protects (they were already locked, the text left them out).
+
 ## [0.14.2] - 2026-12-28
 
 ### Security

@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+{% block title %}Guide d'utilisation{% endblock %}
+{% block content %}
+{# The approved user guide, copied word for word; same text for everyone. A rubrique links to
+   its screen the first time a section names it, except for a superadmin without a group,
+   who cannot open these screens (plain text then). #}
+{% macro rubrique(label, href) %}« {% if auth.clinic %}<a href="{{ href }}">{{ label }}</a>{% else %}{{ label }}{% endif %} »{% endmacro %}
+<article class="panel legal help">
+  <h1>Guide d'utilisation</h1>
+  <p>Tout ce qu'il faut savoir pour saisir vos disponibilités, lire le planning et modifier une garde.</p>
+
+  <nav class="help-toc" aria-label="Sommaire">
+    <h2>Sommaire</h2>
+    <ul>
+      <li><a href="#sy-retrouver">1. S'y retrouver</a></li>
+      <li><a href="#conges-desiderata">2. Saisir vos congés et vos desiderata</a></li>
+      <li><a href="#jours-sur-place">3. Indiquer les jours sur place</a></li>
+      <li><a href="#generer-le-planning">4. Générer le planning</a></li>
+      <li><a href="#lire-le-planning">5. Lire le planning</a></li>
+      <li><a href="#modifier-une-garde">6. Modifier une garde</a></li>
+      <li><a href="#application-telephone">7. L'application sur votre téléphone</a></li>
+      <li><a href="#gardes-agenda">8. Vos gardes dans votre agenda</a></li>
+      <li><a href="#reglages">9. Vos réglages</a></li>
+      <li><a href="#administrateur-du-groupe">10. Pour l'administrateur du groupe</a></li>
+      <li><a href="#questions-frequentes">11. Questions fréquentes</a></li>
+    </ul>
+  </nav>
+
+  <section id="sy-retrouver">
+    <h2>1. S'y retrouver</h2>
+    <ul>
+      <li><strong>Sur ordinateur et grande tablette</strong>, le menu est en haut de la page.</li>
+      <li><strong>Sur téléphone et petite tablette</strong>, il est en bas : « Aujourd'hui », « Semaine » et « Mois ». Le bouton « Plus » ouvre toutes les autres rubriques.</li>
+    </ul>
+    <div class="table-scroll">
+      <table class="table">
+        <thead><tr><th scope="col">Rubrique</th><th scope="col">À quoi elle sert</th></tr></thead>
+        <tbody>
+          <tr><td>Aujourd'hui</td><td>Voir qui est de garde aujourd'hui et demain</td></tr>
+          <tr><td>Semaine</td><td>Voir les gardes de la semaine, jour par jour</td></tr>
+          <tr><td>Mois</td><td>Voir le mois et modifier une garde</td></tr>
+          <tr><td>Congés</td><td>Saisir vos congés</td></tr>
+          <tr><td>Desiderata</td><td>Saisir les jours où vous préférez ne pas être de garde</td></tr>
+          <tr><td>Sur place</td><td>Indiquer les jours où le groupe exige une présence physique</td></tr>
+          <tr><td>Générer</td><td>Créer le planning d'une période</td></tr>
+          <tr><td>Résultats</td><td>Voir tout un planning, ses statistiques et son PDF</td></tr>
+          <tr><td>Paramètres</td><td>Gérer votre profil, vos e-mails et votre calendrier personnel</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>En général, on procède dans cet ordre :</p>
+    <ol>
+      <li>Chaque médecin saisit ses congés et ses desiderata.</li>
+      <li>Le groupe indique les jours sur place.</li>
+      <li>Une personne génère le planning.</li>
+      <li>Le groupe ajuste les gardes si besoin.</li>
+    </ol>
+  </section>
+
+  <section id="conges-desiderata">
+    <h2>2. Saisir vos congés et vos desiderata</h2>
+    <p><strong>Quelle différence ?</strong></p>
+    <ul>
+      <li><strong>Congés</strong> : la génération ne vous attribue jamais de garde ces jours-là.</li>
+      <li><strong>Desiderata</strong> : la génération évite ces jours, mais peut vous en attribuer un si aucun autre médecin n'est disponible.</li>
+    </ul>
+    <p><strong>Pour un jour :</strong> ouvrez {{ rubrique("Congés", "/conges") }} ou {{ rubrique("Desiderata", "/desiderata") }}, puis cliquez sur le jour. Cliquez de nouveau pour le retirer. C'est enregistré tout de suite.</p>
+    <p><strong>Pour plusieurs jours de suite :</strong> sous le calendrier, dans « Ajouter ou retirer une période », indiquez les deux dates, puis cliquez sur « Ajouter » ou « Retirer ».</p>
+    <p>Le calendrier affiche huit mois à la fois. Utilisez « Précédent » et « Suivant » (« Préc. » et « Suiv. » sur téléphone) pour voir les autres.</p>
+    <p class="alert alert-warn" role="note"><strong>Important :</strong> saisissez vos congés et vos desiderata avant la génération. Un planning déjà généré ne change pas tout seul si vous les modifiez ensuite.</p>
+    <p><strong>Ce que voient les autres médecins :</strong> ils ne peuvent pas ouvrir votre calendrier de congés ou de desiderata. Ils voient le nombre de jours saisis au moment de générer et dans les statistiques. Quand ils modifient une garde, ils voient aussi si vous êtes en congés ou si vous avez une desiderata ce jour-là.</p>
+  </section>
+
+  <section id="jours-sur-place">
+    <h2>3. Indiquer les jours sur place</h2>
+    <p>Ce sont les jours où le groupe exige une présence physique. La liste est commune : tous les médecins du groupe peuvent la modifier.</p>
+    <p>Ouvrez {{ rubrique("Sur place", "/sur-place") }}, puis cliquez sur un jour pour l'ajouter ou le retirer. Mettez-vous d'accord sur la personne qui s'en charge.</p>
+    <p>Terminez cette liste avant la génération : les jours sur place sont répartis séparément, pour que chacun en ait un nombre aussi proche que possible.</p>
+  </section>
+
+  <section id="generer-le-planning">
+    <h2>4. Générer le planning</h2>
+    <p>Tous les médecins du groupe peuvent lancer une génération.</p>
+    <ol>
+      <li>Ouvrez {{ rubrique("Générer", "/generer") }}.</li>
+      <li>Vérifiez la date de début et la date de fin.</li>
+      <li>Contrôlez le tableau : il indique, pour chaque médecin, le nombre de jours de congés et de desiderata sur la période.</li>
+      <li>Cliquez sur « Générer les affectations ».</li>
+    </ol>
+    <p>Le planning s'affiche dans {{ rubrique("Résultats", "/resultats") }} et le PDF est envoyé par e-mail au groupe.</p>
+    <p><strong>Comment les gardes sont-elles réparties ?</strong></p>
+    <ul>
+      <li>Le samedi et le dimanche sont confiés au même médecin, si l'un d'eux est disponible les deux jours.</li>
+      <li>L'application cherche à équilibrer les week-ends, les jours sur place et le nombre total de gardes.</li>
+      <li>Elle évite, autant que possible, deux week-ends de suite pour le même médecin.</li>
+    </ul>
+    <p><strong>Si la période touche un planning existant</strong>, l'application vous demande quoi faire des mois concernés :</p>
+    <ul>
+      <li><strong>Transférer</strong> : les gardes de ces mois et vos ajustements manuels sont conservés.</li>
+      <li><strong>Recalculer</strong> : ces mois sont générés de nouveau. Les ajustements manuels sont perdus.</li>
+    </ul>
+    <p>En cas de doute, choisissez « Transférer ». Les mois verrouillés ne sont jamais modifiés.</p>
+  </section>
+
+  <section id="lire-le-planning">
+    <h2>5. Lire le planning</h2>
+    <div class="table-scroll">
+      <table class="table">
+        <thead><tr><th scope="col">Ce que vous voyez</th><th scope="col">Ce que cela signifie</th></tr></thead>
+        <tbody>
+          <tr><td>Un code sur une couleur</td><td>Le médecin de garde. Chaque médecin a son code et sa couleur</td></tr>
+          <tr><td>Une case « Sur place »</td><td>La garde exige une présence physique</td></tr>
+          <tr><td>Une case « Week-end / férié »</td><td>Un samedi, un dimanche ou un jour férié</td></tr>
+          <tr><td>XX</td><td>Aucun médecin n'est affecté à ce jour</td></tr>
+          <tr><td>Des rayures ambre et ⚠️</td><td>Le médecin de garde avait demandé à éviter ce jour (desiderata)</td></tr>
+          <tr><td>🔒 Verrouillé</td><td>Le mois ne peut plus être modifié</td></tr>
+          <tr><td>Un tiret (—)</td><td>Aucun planning ne couvre ce jour</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>La légende au-dessus du calendrier rappelle les couleurs des cases.</p>
+    <p><strong>Dans {{ rubrique("Résultats", "/resultats") }}</strong>, vous pouvez aussi :</p>
+    <ul>
+      <li>afficher les gardes d'un seul médecin : cliquez sur son nom, à côté de « Filtrer » ;</li>
+      <li>comparer la répartition dans le tableau « Statistiques » (un jour férié en semaine y compte comme un week-end) ;</li>
+      <li>voir la liste « Conflits avec desiderata », s'il y en a ;</li>
+      <li>télécharger le PDF.</li>
+    </ul>
+    <p>Si plusieurs plannings sont actifs, choisissez la période en haut de la page.</p>
+  </section>
+
+  <section id="modifier-une-garde">
+    <h2>6. Modifier une garde</h2>
+    <p>Tous les médecins du groupe peuvent modifier une garde. Parlez-en d'abord avec la personne concernée : l'application ne lui demande pas son accord.</p>
+    <ol>
+      <li>Dans {{ rubrique("Mois", "/mois") }} ou {{ rubrique("Résultats", "/resultats") }}, cliquez sur le jour.</li>
+      <li>Choisissez un autre médecin, ou « Aucune affectation (XX) ».</li>
+      <li>Cliquez sur « Enregistrer les modifications », en haut du planning.</li>
+    </ol>
+    <p class="alert alert-warn" role="note"><strong>N'oubliez pas l'étape 3.</strong> Avant cela, vos changements sont un brouillon : ils ne sont pas appliqués.</p>
+    <p><strong>Le brouillon est commun à tout le groupe.</strong> Chacun voit les changements en attente. « Enregistrer les modifications » les applique tous, et « Annuler » les efface tous, y compris ceux des autres.</p>
+    <p>Une fois les changements enregistrés, le PDF à jour est envoyé par e-mail au groupe.</p>
+    <p><strong>Échanger deux gardes :</strong> modifiez les deux jours, puis enregistrez une seule fois. Le groupe ne reçoit ainsi qu'un seul e-mail.</p>
+    <p><strong>Retirer un jour sur place du planning :</strong> cliquez sur le jour, puis sur « Retirer » à côté de « Jour sur place ». Enregistrez ensuite. Vous pouvez le remettre avec « Restaurer ».</p>
+  </section>
+
+  <section id="application-telephone">
+    <h2>7. L'application sur votre téléphone</h2>
+    <p>Ajoutez une icône « Gardes » à votre écran d'accueil :</p>
+    <ul>
+      <li><strong>iPhone (Safari) :</strong> touchez le bouton Partager, puis « Sur l'écran d'accueil ».</li>
+      <li><strong>Android (Chrome) :</strong> touchez le menu ⋮, puis « Ajouter à l'écran d'accueil » ou « Installer l'application ».</li>
+    </ul>
+    <p>L'application a besoin d'une connexion internet pour afficher le planning.</p>
+  </section>
+
+  <section id="gardes-agenda">
+    <h2>8. Vos gardes dans votre agenda</h2>
+    <p>Vos gardes peuvent s'afficher dans l'agenda de votre téléphone ou de votre ordinateur.</p>
+    <ol>
+      <li>Ouvrez {{ rubrique("Paramètres", "/parametres") }}, puis allez à « Mon calendrier ».</li>
+      <li>Cliquez sur « Générer mon lien d'abonnement », puis sur « Copier le lien ».</li>
+      <li>Ajoutez ce lien à votre agenda. Les étapes pour iPhone, Google Agenda et Outlook s'affichent sous le lien.</li>
+    </ol>
+    <p>Seules vos propres gardes y apparaissent, et elles se mettent à jour toutes seules. Selon l'agenda, cela peut prendre quelques heures : en cas de doute, fiez-vous à l'application.</p>
+    <p class="alert alert-warn" role="note"><strong>Ce lien est personnel.</strong> Toute personne qui l'a peut voir vos gardes. Si vous l'avez partagé par erreur, cliquez sur « Régénérer le lien » : l'ancien cessera de fonctionner et vous devrez abonner de nouveau vos agendas.</p>
+  </section>
+
+  <section id="reglages">
+    <h2>9. Vos réglages</h2>
+    <p>Dans {{ rubrique("Paramètres", "/parametres") }}, vous pouvez :</p>
+    <ul>
+      <li>corriger votre nom ;</li>
+      <li>changer votre mot de passe (12 caractères minimum) ;</li>
+      <li>activer ou désactiver les e-mails de planification.</li>
+    </ul>
+    <p>Si vous désactivez ces e-mails, vous ne serez plus prévenu des nouveaux plannings ni des changements de garde.</p>
+    <p><strong>Mode clair ou sombre :</strong> l'application suit le réglage de votre appareil. Pour en changer, utilisez le bouton rond en haut à droite (lune ou soleil). Votre choix est retenu sur cet appareil.</p>
+  </section>
+
+  <section id="administrateur-du-groupe">
+    <h2>10. Pour l'administrateur du groupe</h2>
+    <p>Ces réglages se trouvent dans « Paramètres ». Seul l'administrateur du groupe les voit.</p>
+    <p><strong>Verrouiller un mois.</strong> Une fois le planning d'un mois accepté par tous, verrouillez-le dans « Verrouillage des mois ». Plus personne, vous compris, ne peut alors modifier ses gardes, ses jours sur place, ses congés ou ses desiderata. Pour faire une correction, déverrouillez le mois, modifiez-le, puis verrouillez-le de nouveau.</p>
+    <p><strong>Changer la couleur d'un médecin.</strong> Dans « Apparence du groupe », cliquez sur « Changer la couleur » et choisissez parmi les 48 couleurs. Un code affiché sur une couleur indique le médecin qui l'utilise déjà.</p>
+    <p><strong>Ajouter ou retirer un médecin.</strong> Écrivez à Arrakis IT Services : <a href="mailto:info@arrakis.lu">info@arrakis.lu</a>.</p>
+  </section>
+
+  <section id="questions-frequentes">
+    <h2>11. Questions fréquentes</h2>
+    <h3>J'ai modifié une garde, mais personne n'a reçu d'e-mail.</h3>
+    <p>Vérifiez que vous avez cliqué sur « Enregistrer les modifications ». Les médecins qui ont désactivé les e-mails de planification n'en reçoivent pas.</p>
+    <h3>Je ne peux pas modifier un jour.</h3>
+    <p>Le mois est peut-être verrouillé (🔒) : demandez à l'administrateur du groupe. Les jours d'un ancien planning archivé ne sont pas modifiables non plus.</p>
+    <h3>J'ai ajouté des congés, mais je suis toujours de garde ce jour-là.</h3>
+    <p>Le planning avait déjà été généré. Trouvez un remplaçant, puis modifiez la garde.</p>
+    <h3>J'avais une desiderata et je suis quand même de garde.</h3>
+    <p>Aucun autre médecin n'était disponible, ou la garde vous a été attribuée à la main. Vous pouvez chercher un échange avec un autre médecin.</p>
+    <h3>Pourquoi y a-t-il XX sur un jour ?</h3>
+    <p>Aucun médecin n'était disponible, ou le jour a été laissé sans médecin volontairement. Voyez avec votre groupe comment ce jour est couvert.</p>
+    <h3>Un changement n'apparaît pas dans mon agenda.</h3>
+    <p>Certains agendas mettent plusieurs heures à se mettre à jour. Le planning de l'application est toujours le bon.</p>
+    <h3>Une autre question ?</h3>
+    <p>Écrivez-nous : <a href="mailto:info@arrakis.lu">info@arrakis.lu</a>.</p>
+  </section>
+</article>
+{% endblock %}
