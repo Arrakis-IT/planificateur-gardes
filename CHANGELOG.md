@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-29
+
 ### Added
 - Guide d'utilisation (`/aide`), in French, for every logged-in user (also a superadmin
   without a group): table of contents, one anchor per section (`#conges-desiderata`,
@@ -13,6 +15,10 @@ All notable changes to this project are documented here. The format follows
   text for a superadmin without a group). "Aide" after "Paramètres" in the desktop menu
   (group pages only: not for a superadmin without a group, nor during a forced password
   change) and in the mobile "Plus" panel.
+
+### Changed
+- Dependencies (already on main since #29): FastAPI 0.168.5 (was 0.168.4) and
+  sse-starlette 4.0.2 (was 4.0.1). Lock file only.
 
 ### Fixed
 - Paramètres › Mon calendrier: up-to-date iPhone / iPad steps to subscribe to the calendar
