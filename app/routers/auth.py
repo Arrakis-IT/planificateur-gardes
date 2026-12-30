@@ -3,7 +3,6 @@
 
 """Login, logout, password reset and invitation routes (anonymous-facing)."""
 
-from datetime import UTC, datetime
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Form, Request
@@ -19,6 +18,7 @@ from app.dependencies import (
     safe_next_url,
 )
 from app.middleware.rate_limit import limiter, login_limit, reset_limit
+from app.models.user import CURRENT_TERMS_VERSION
 from app.schemas.forms import InvitationForm, LoginForm, NewPasswordForm, ResetRequestForm
 from app.services import audit
 from app.services.auth import (
@@ -186,7 +186,7 @@ async def _password_link_submit(
         return render(request, "auth/reset_form.html", context | {"error": error}, 400)
     await complete_password_reset(db, reset_token, user, form.password, request, via=kind)
     if accepts_terms:
-        user.accepted_terms_at = datetime.now(UTC)
+        user.accept_terms()
         audit.record(
             db,
             "terms_accepted",
@@ -195,6 +195,7 @@ async def _password_link_submit(
             clinic_id=user.clinic_id,
             target_type="user",
             target_id=user.id,
+            meta={"version": CURRENT_TERMS_VERSION},
         )
     await db.commit()
     response = RedirectResponse("/login", status_code=303)

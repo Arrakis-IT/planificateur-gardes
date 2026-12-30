@@ -208,7 +208,7 @@ async def test_a_live_session_and_a_valid_invitation_survive(client, db, doctor,
 
 
 async def test_users_clinics_custom_holidays_and_terms_are_never_deleted(db, doctor):
-    accepted = doctor.accepted_terms_at
+    accepted = (doctor.accepted_terms_at, doctor.accepted_terms_version)
     db.add(CustomHoliday(clinic_id=doctor.clinic_id, date=date(2020, 1, 2), label="Ancien"))
     await db.commit()
     await purge_expired_data(db, date(2035, 1, 1), NOW)  # everything dated is old by then
@@ -216,7 +216,7 @@ async def test_users_clinics_custom_holidays_and_terms_are_never_deleted(db, doc
     assert await _count(db, User) == 1 and await _count(db, Clinic) == 1
     assert await _count(db, CustomHoliday) == 1
     await db.refresh(doctor)
-    assert doctor.accepted_terms_at == accepted
+    assert (doctor.accepted_terms_at, doctor.accepted_terms_version) == accepted
 
 
 async def test_second_run_does_nothing_and_writes_no_audit_entry(db, doctor):

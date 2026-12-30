@@ -80,4 +80,4 @@ async def test_reset_form_has_no_terms_checkbox(client, db, mailer, make_clinic,
     )
     assert done.status_code == 303
     await db.refresh(user)
-    assert user.accepted_terms_at is None
+    assert user.accepted_terms_at is None and user.terms_pending

@@ -5,7 +5,6 @@
 for the group admin, month locks."""
 
 import uuid
-from datetime import UTC, datetime
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Form, HTTPException, Request
@@ -15,6 +14,7 @@ from starlette.responses import Response
 from app.config import get_settings
 from app.dependencies import TERMS_ACCEPTANCE_PATH, AppSettings, AuthContext, CurrentAuth, DbSession
 from app.models import Clinic, User
+from app.models.user import CURRENT_TERMS_VERSION
 from app.routers.appearance import appearance_context, color_error_response, color_saved_response
 from app.routers.auth import TERMS_REQUIRED, set_session_cookie
 from app.schemas.forms import (
@@ -183,13 +183,13 @@ async def change_password(
     return response
 
 
-# --- Terms acceptance (users created before 0.6.0) ---------------------------------------
+# --- Terms acceptance (current version not accepted yet) ---------------------------------
 
 
 @router.get(TERMS_ACCEPTANCE_PATH)
 async def terms_page(request: Request, auth: CurrentAuth) -> Response:
-    """Blocking page: accept the CGU and privacy policy before using the service."""
-    if auth.real_user.accepted_terms_at is not None:
+    """Blocking page: accept the current CGU and privacy policy before using the service."""
+    if not auth.real_user.terms_pending:
         return RedirectResponse("/", status_code=303)
     return render(request, "auth/accept_terms.html")
 
@@ -198,20 +198,23 @@ async def terms_page(request: Request, auth: CurrentAuth) -> Response:
 async def accept_terms(
     request: Request, form: Annotated[TermsForm, Form()], auth: CurrentAuth, db: DbSession
 ) -> Response:
-    """Record the (retroactive) acceptance; refused without the checkbox."""
+    """Record the acceptance of the current version; refused without the checkbox."""
     user = auth.real_user
-    if user.accepted_terms_at is None:
+    if user.terms_pending:
         if not form.accept_terms:
             return render(request, "auth/accept_terms.html", {"error": TERMS_REQUIRED}, 400)
-        user.accepted_terms_at = datetime.now(UTC)
+        # Users created before 0.6.0 never accepted any version.
+        action = "terms_accepted" if user.accepted_terms_at else "terms_accepted_retroactive"
+        user.accept_terms()
         audit.record(
             db,
-            "terms_accepted_retroactive",
+            action,
             request=request,
             user_id=user.id,
             clinic_id=user.clinic_id,
             target_type="user",
             target_id=user.id,
+            meta={"version": CURRENT_TERMS_VERSION},
         )
         await db.commit()
     return RedirectResponse("/", status_code=303)

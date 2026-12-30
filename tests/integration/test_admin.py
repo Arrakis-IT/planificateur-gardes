@@ -20,6 +20,7 @@ from app.models import (
     User,
     UserSession,
 )
+from app.models.user import CURRENT_TERMS_VERSION
 from app.repositories import scheduling as scheduling_repo
 from app.repositories.admin import platform_stats
 from app.services.doctor_colors import AUTO_ASSIGN_ORDER
@@ -341,6 +342,13 @@ async def test_invitation_flow_end_to_end(admin_client, app, db, mailer, make_cl
     user = await db.scalar(select(User).where(User.email == "invite@ex.lu"))
     assert not user.must_change_password
     assert user.accepted_terms_at is not None
+    assert user.accepted_terms_version == CURRENT_TERMS_VERSION
+    terms = await db.scalar(
+        select(AuditLog.meta).where(
+            AuditLog.action == "terms_accepted", AuditLog.target_id == str(user.id)
+        )
+    )
+    assert terms == {"version": CURRENT_TERMS_VERSION}
     actions = (
         await db.scalars(select(AuditLog.action).where(AuditLog.target_id == str(user.id)))
     ).all()
