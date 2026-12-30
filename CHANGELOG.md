@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-30
+
 ### Added
 - Data retention purge (`app/services/retention.py`), daily with the archiving job (at
   startup and at 00:05, Luxembourg time); if one of the two fails, the other still runs.
@@ -31,6 +33,14 @@ All notable changes to this project are documented here. The format follows
   data and activity logs, expired sessions and links deleted every night.
 - Guide d'utilisation, "Lire le planning": schedules that ended more than 12 months ago are
   deleted automatically; keep the PDF.
+
+### Migration
+- 0016: adds `user.accepted_terms_version` (text, nullable, not backfilled): every user
+  accepts the current terms again at the next visit. Downgrade drops the column.
+- Rolling back to 0.15.0 requires `alembic downgrade 0015` run with the 0.16.0 image first:
+  0.15.0 does not start on a 0016 database (`Can't locate revision identified by '0016'`).
+- The first start of 0.16.0 deletes everything older than 12 months at once; rolling back
+  does not bring it back (only a backup taken before the upgrade does).
 
 ## [0.15.0] - 2026-12-29
 
