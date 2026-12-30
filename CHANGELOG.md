@@ -21,6 +21,17 @@ All notable changes to this project are documented here. The format follows
   for the group. The acceptance (invitation or `/acceptation-cgu`) stores the date and the
   version, also in the audit entry. While impersonating, the superadmin's acceptance counts.
 
+### Changed
+- CGU (30 December 2026): article 7 is now the data processing agreement (GDPR art. 28)
+  between the group (controller of the scheduling data) and Arrakis IT Services (processor),
+  accepted by the group admin; article 8: a substantial change must be accepted before going
+  on using the service.
+- Privacy policy (30 December 2026): roles (controller / processor), legal basis, MailerSend
+  replaces Brevo, Cloudflare carries all the traffic, retention of 12 months for scheduling
+  data and activity logs, expired sessions and links deleted every night.
+- Guide d'utilisation, "Lire le planning": schedules that ended more than 12 months ago are
+  deleted automatically; keep the PDF.
+
 ## [0.15.0] - 2026-12-29
 
 ### Added

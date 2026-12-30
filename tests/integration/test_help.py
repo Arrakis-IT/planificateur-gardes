@@ -147,3 +147,14 @@ async def test_no_aide_in_the_menu_during_a_forced_password_change(
     await login(client, "nr@ex.lu")
     page = (await client.get("/parametres")).text
     assert 'href="/parametres"' in page and 'href="/aide"' not in page
+
+
+async def test_reading_section_says_old_schedules_are_deleted(client, db, make_clinic, make_user):
+    await make_user("doc@ex.lu", clinic=await make_clinic())
+    await login(client, "doc@ex.lu")
+    page = (await client.get("/aide")).text
+    section = page[page.index('id="lire-le-planning"') : page.index('id="modifier-une-garde"')]
+    assert (
+        "Les plannings terminés depuis plus de 12 mois sont supprimés automatiquement. "
+        "Si vous voulez les garder, conservez le PDF."
+    ) in section
