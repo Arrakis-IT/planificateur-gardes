@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Data retention purge (`app/services/retention.py`), daily with the archiving job (at
+  startup and at 00:05, Luxembourg time); if one of the two fails, the other still runs.
+  In every group it deletes what ended more than 12 months ago (fixed, not configurable):
+  activity log entries, generations (active or archived, with their assignments and
+  drafts), holidays, desiderata, on-site days and month locks; plus expired sessions and
+  password reset / invitation links. Users, groups, custom holidays and terms acceptance
+  are never deleted. One transaction; logs only the number of rows per table.
+
 ## [0.15.0] - 2026-12-29
 
 ### Added
