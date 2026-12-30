@@ -147,14 +147,14 @@ def safe_next_url(value: str | None, default: str = "/") -> str:
 
 
 def require_user(request: Request, auth: OptionalAuth) -> AuthContext:
-    """Authenticated user; anonymous → login page, terms not accepted yet → acceptance page,
+    """Authenticated user; anonymous → login page, current terms not accepted → acceptance page,
     forced password change → settings."""
     if auth is None:
         target = request.url.path
         if request.url.query:
             target += f"?{request.url.query}"
         raise RedirectError(f"/login?next={quote(target)}")
-    if auth.real_user.accepted_terms_at is None and request.url.path not in TERMS_ALLOWED_PATHS:
+    if auth.real_user.terms_pending and request.url.path not in TERMS_ALLOWED_PATHS:
         raise RedirectError(TERMS_ACCEPTANCE_PATH)
     if auth.real_user.must_change_password and request.url.path not in FORCED_CHANGE_ALLOWED_PATHS:
         raise RedirectError(ACCOUNT_SETTINGS_PATH)

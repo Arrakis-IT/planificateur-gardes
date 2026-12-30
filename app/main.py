@@ -47,6 +47,7 @@ from app.services.bootstrap import ensure_initial_superadmin
 from app.services.locks import MonthLockedError
 from app.services.planning import archive_expired
 from app.services.presence import hub
+from app.services.retention import purge_expired_data
 from app.templating import render
 from app.utils.logging import configure_logging
 
@@ -66,6 +67,33 @@ async def archive_expired_generations() -> int:
     return len(archived)
 
 
+async def purge_old_data() -> dict[str, int]:
+    """Retention purge (app/services/retention.py), one transaction for all clinics. Logs
+    the number of deleted rows per table, only when there are any (no personal data)."""
+    async with get_sessionmaker()() as db:
+        counts = await purge_expired_data(db, cal.today_local())
+        await db.commit()
+    deleted = {table: count for table, count in counts.items() if count}
+    if deleted:
+        logger.info(
+            "Retention purge: %s", ", ".join(f"{table}={count}" for table, count in deleted.items())
+        )
+    return counts
+
+
+async def run_daily_jobs() -> None:
+    """Archive expired generations, then purge old data: a failure of one is logged and
+    does not prevent the other."""
+    try:
+        await archive_expired_generations()
+    except Exception:
+        logger.exception("Archiving expired generations failed")
+    try:
+        await purge_old_data()
+    except Exception:
+        logger.exception("Retention purge failed")
+
+
 def _seconds_until_next_run(now: datetime | None = None) -> float:
     """Seconds until 00:05 Luxembourg time (just after the day changes)."""
     now = now or datetime.now(cal.CLINIC_TZ)
@@ -76,13 +104,11 @@ def _seconds_until_next_run(now: datetime | None = None) -> float:
     return (target - local).total_seconds()
 
 
-async def _archive_expired_daily() -> None:
-    """At startup, then every night: a generation expires when its last day is past."""
+async def _daily_jobs_loop() -> None:
+    """At startup, then every night at 00:05: archiving (a generation expires when its last
+    day is past), then the retention purge."""
     while True:
-        try:
-            await archive_expired_generations()
-        except Exception:
-            logger.exception("Archiving expired generations failed")
+        await run_daily_jobs()
         await asyncio.sleep(_seconds_until_next_run())
 
 
@@ -97,7 +123,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
         # Never prevent startup (healthcheck will report DB problems).
         logger.exception("Superadmin bootstrap failed")
     hub.start()
-    archiver = asyncio.create_task(_archive_expired_daily())
+    archiver = asyncio.create_task(_daily_jobs_loop())
     yield
     archiver.cancel()
     await hub.stop()

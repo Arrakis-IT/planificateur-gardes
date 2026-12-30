@@ -3,8 +3,12 @@
 
 """Public legal pages and footer links."""
 
+import re
+from datetime import date
+
 import pytest
 
+from app.models.user import CURRENT_TERMS_VERSION
 from tests.conftest import login
 
 pytestmark = pytest.mark.db
@@ -46,7 +50,7 @@ async def test_legal_notice_publisher_and_host(client, db):
 async def test_privacy_and_terms_key_clauses(client, db):
     privacy = (await client.get("/politique-confidentialite")).text
     for expected in (
-        "Brevo",
+        "MailerSend",
         "Sentry",
         "Hetzner",
         "Cloudflare",
@@ -55,8 +59,52 @@ async def test_privacy_and_terms_key_clauses(client, db):
         "portabilité",
     ):
         assert expected in privacy, expected
+    assert "Brevo" not in privacy
     terms = (await client.get("/cgu")).text
     assert "droit luxembourgeois" in terms and "tribunaux de\n    Luxembourg" in terms
+
+
+def _flat(html: str) -> str:
+    """Page text with the template's line breaks folded, to match sentences."""
+    return re.sub(r"\s+", " ", html)
+
+
+async def test_roles_retention_and_providers_in_terms_and_privacy(client, db):
+    privacy = _flat((await client.get("/politique-confidentialite")).text)
+    terms = _flat((await client.get("/cgu")).text)
+    for page in (privacy, terms):
+        assert "12 mois" in page and "sous-traitant" in page
+    assert "en tant que sous-traitant" in privacy
+    assert "contrat de sous-traitance au sens de l'article 28 du RGPD" in terms
+    assert "<h3>7.6 Durée et fin</h3>" in terms
+    assert "Cloudflare, Inc. (États-Unis) : acheminement et protection" in privacy
+    assert "Les données expirées sont effacées automatiquement chaque nuit." in privacy
+    assert "la poursuite de l'utilisation du Service vaut acceptation" not in terms
+    assert "doivent accepter la nouvelle version avant de continuer" in terms
+
+
+FRENCH_MONTHS = [
+    "janvier",
+    "février",
+    "mars",
+    "avril",
+    "mai",
+    "juin",
+    "juillet",
+    "août",
+    "septembre",
+    "octobre",
+    "novembre",
+    "décembre",
+]
+
+
+async def test_terms_date_is_the_current_terms_version(client, db):
+    """Changing the CGU date without CURRENT_TERMS_VERSION (or the reverse) fails here."""
+    version = date.fromisoformat(CURRENT_TERMS_VERSION)
+    shown = f"{version.day} {FRENCH_MONTHS[version.month - 1]} {version.year}"
+    terms = (await client.get("/cgu")).text
+    assert re.findall(r"Dernière mise à jour : ([^<]+)<", terms) == [shown]
 
 
 async def test_footer_on_authenticated_pages(client, db, make_clinic, make_user):
@@ -80,4 +128,4 @@ async def test_reset_form_has_no_terms_checkbox(client, db, mailer, make_clinic,
     )
     assert done.status_code == 303
     await db.refresh(user)
-    assert user.accepted_terms_at is None
+    assert user.accepted_terms_at is None and user.terms_pending

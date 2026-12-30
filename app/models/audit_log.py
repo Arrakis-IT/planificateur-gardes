@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Juan Manuel Suárez – Arrakis IT Services
 
-"""Append-only audit trail of security-relevant and business actions."""
+"""Audit trail of security-relevant and business actions: entries are only ever added, and
+deleted after 12 months by the retention purge (app/services/retention.py)."""
 
 import uuid
 from datetime import datetime

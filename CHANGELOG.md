@@ -6,6 +6,32 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Data retention purge (`app/services/retention.py`), daily with the archiving job (at
+  startup and at 00:05, Luxembourg time); if one of the two fails, the other still runs.
+  In every group it deletes what ended more than 12 months ago (fixed, not configurable):
+  activity log entries, generations (active or archived, with their assignments and
+  drafts), holidays, desiderata, on-site days and month locks; plus expired sessions and
+  password reset / invitation links. Users, groups, custom holidays and terms acceptance
+  are never deleted. One transaction; logs only the number of rows per table.
+- Terms acceptance per version (migration 0016: `user.accepted_terms_version`, not
+  backfilled). Whoever has not accepted the current version (2026-12-30), superadmins
+  included, sees `/acceptation-cgu` at the next visit; if an earlier version was accepted,
+  the page says the terms were updated, and a group admin also accepts article 7 of the CGU
+  for the group. The acceptance (invitation or `/acceptation-cgu`) stores the date and the
+  version, also in the audit entry. While impersonating, the superadmin's acceptance counts.
+
+### Changed
+- CGU (30 December 2026): article 7 is now the data processing agreement (GDPR art. 28)
+  between the group (controller of the scheduling data) and Arrakis IT Services (processor),
+  accepted by the group admin; article 8: a substantial change must be accepted before going
+  on using the service.
+- Privacy policy (30 December 2026): roles (controller / processor), legal basis, MailerSend
+  replaces Brevo, Cloudflare carries all the traffic, retention of 12 months for scheduling
+  data and activity logs, expired sessions and links deleted every night.
+- Guide d'utilisation, "Lire le planning": schedules that ended more than 12 months ago are
+  deleted automatically; keep the PDF.
+
 ## [0.15.0] - 2026-12-29
 
 ### Added

@@ -61,7 +61,7 @@ class NotificationsForm(_Form):
 
 
 class TermsForm(_Form):
-    """POST /acceptation-cgu (users created before the terms checkbox existed)."""
+    """POST /acceptation-cgu (current terms version not accepted yet)."""
 
     accept_terms: bool = False
 

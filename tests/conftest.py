@@ -12,7 +12,6 @@ import os
 import re
 from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
 from typing import Any
 
 import pytest
@@ -204,7 +203,8 @@ def make_user(db: AsyncSession):  # type: ignore[no-untyped-def]
             must_change_password=must_change_password,
         )
         user.active = active
-        user.accepted_terms_at = datetime.now(UTC) if accepted_terms else None
+        if accepted_terms:
+            user.accept_terms()
         await db.commit()
         return user
 

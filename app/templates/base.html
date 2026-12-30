@@ -33,8 +33,8 @@
 </head>
 {% set path = request.url.path %}
 {% set admin_page = path.startswith('/admin') %}
-{# Terms not accepted yet (users created before 0.6.0): only the acceptance page and logout. #}
-{% set terms_pending = auth and auth.real_user.accepted_terms_at is none %}
+{# Current terms version not accepted yet: only the acceptance page and logout. #}
+{% set terms_pending = auth and auth.real_user.terms_pending %}
 {# Clinic pages: own clinic, impersonated user's clinic, or read-only view. #}
 {% set clinic_ctx = auth and auth.clinic and not admin_page and not auth.real_user.must_change_password and not terms_pending %}
 {# Live features (presence, SSE, edits) are off in read-only mode. #}

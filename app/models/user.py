@@ -4,7 +4,7 @@
 """User: one user per doctor; superadmins have no clinic."""
 
 import uuid
-from datetime import datetime
+from datetime import UTC, datetime
 
 from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Index, Text, false, true
 from sqlalchemy.dialects.postgresql import CITEXT
@@ -15,6 +15,10 @@ from app.models.clinic import Clinic
 from app.services.doctor_colors import COLOR_KEYS
 
 _COLOR_KEYS_SQL = ", ".join(f"'{key}'" for key in COLOR_KEYS)
+
+# Version of the CGU and privacy policy in force: the date shown on /cgu ("Dernière mise à
+# jour"). Bump it with every substantial change: every user then accepts again (CGU art. 8).
+CURRENT_TERMS_VERSION = "2026-12-30"
 
 
 class User(UUIDPrimaryKeyMixin, TimestampMixin, Base):
@@ -65,8 +69,10 @@ class User(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     )
     active: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=true())
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
-    # When the user accepted the CGU and privacy policy (checkbox of the invitation form).
+    # When the user last accepted the CGU and privacy policy, and which version (NULL for
+    # acceptances recorded before 0016).
     accepted_terms_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    accepted_terms_version: Mapped[str | None] = mapped_column(Text)
     # Notification emails (schedule generated / edited). Invitations and password resets are
     # always sent. See app/services/unsubscribe.py.
     email_notifications_enabled: Mapped[bool] = mapped_column(
@@ -78,3 +84,18 @@ class User(UUIDPrimaryKeyMixin, TimestampMixin, Base):
 
     # Loaded eagerly: async sessions cannot lazy-load on attribute access.
     clinic: Mapped[Clinic | None] = relationship(lazy="selectin")
+
+    @property
+    def terms_pending(self) -> bool:
+        """The current CGU version is not accepted yet: the only rule for the acceptance page."""
+        return self.accepted_terms_version != CURRENT_TERMS_VERSION
+
+    @property
+    def accepted_earlier_terms(self) -> bool:
+        """An earlier version was accepted: the page says the terms were updated."""
+        return self.terms_pending and self.accepted_terms_at is not None
+
+    def accept_terms(self) -> None:
+        """Record the acceptance of the current version (the caller adds the audit entry)."""
+        self.accepted_terms_at = datetime.now(UTC)
+        self.accepted_terms_version = CURRENT_TERMS_VERSION
